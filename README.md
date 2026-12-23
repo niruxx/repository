@@ -15,6 +15,11 @@ Install [Orbits](https://github.com/niruxx/Orbits) and receive updates through y
 
 ## Verify the public key
 
+The [public signing certificate](keys/niruxx.asc) belongs to **niruxx Linux Packages**.
+
+- Primary fingerprint — `4A55 2EE5 85C2 C7F2 EFA9 F8AA 1528 92B8 2433 86BA`
+- Signing subkey — `2FAC ACBE F38D 7910 6120 207A 2E2B 31B5 5F30 5551` (expires 2027-12-23 UTC)
+
 Use a fresh directory with curl and GnuPG installed. Run this first on every distribution.
 
 ```sh
