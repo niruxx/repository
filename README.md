@@ -1,43 +1,118 @@
 # niruxx Linux packages
 
-Native packaging and repository infrastructure for [niruxx](https://github.com/niruxx). Application code stays upstream. **Unsigned staging only.** Production requires an operator-controlled signing identity and a protected deployment. Never install from the unsigned staging site as a repository.
+Install [Orbits](https://github.com/niruxx/Orbits) and receive updates through your distribution’s package manager. The repository targets x86_64 systems.
 
-| First application | Target | Native toolchain | Local result |
-| --- | --- | --- | --- |
-| [Orbits 0.3.0](https://github.com/niruxx/Orbits/releases/tag/0.3.0) | Arch x86_64 | makepkg, repo-add | built, indexed, installed |
-| Orbits | Debian 13 trixie amd64 | dpkg-buildpackage, reprepro | built, indexed, installed |
-| Orbits | Ubuntu 26.04 resolute amd64 | dpkg-buildpackage, reprepro | built, indexed, installed |
-| Orbits | Fedora 45 x86_64 | rpmbuild, createrepo_c | built, indexed, unsigned install rejected |
+**[Check live availability and package versions](https://niruxx.github.io/repository/)** · [Build results](https://github.com/niruxx/repository/actions/workflows/reconcile.yml)
 
-The Python payload is architecture-independent. Each distribution gets a separate build. The generated site lists versions checked against the native files and indexes. [Operator setup](docs/operations.md) covers trust, Pages, R2 and dispatch. See [design](docs/design.md), [upstream audit](docs/upstreams.md) and [validation](docs/validation.md).
+> **Before you add a source**, check that the live page lists your distribution, a package version and a signing fingerprint. If it says “Waiting for the first signed release”, stop here. The website can be online before the package feeds are available.
 
-## Reproduce from a fresh checkout
+| Distribution | Setup | Package index |
+| --- | --- | --- |
+| Arch Linux | [Pacman](#arch-linux) | `arch/x86_64/niruxx.db` |
+| Debian 13 | [APT · trixie](#debian-13) | `debian/dists/trixie/InRelease` |
+| Ubuntu 26.04 | [APT · resolute](#ubuntu-2604) | `ubuntu/dists/resolute/InRelease` |
+| Fedora 45 | [DNF](#fedora-45) | `fedora/45/x86_64/repodata/repomd.xml` |
 
-Use Linux x86_64, Bash, Python 3.11+, Podman and network access to official distribution images, repositories and GitHub. Set `ENGINE=docker` in the environment for Docker. Start with an empty .work directory. Store any output you need before rerunning in a fresh checkout.
+## Verify the public key
 
-```sh
-set -eu
-python3 -m unittest discover -s tests
-python3 scripts/plan.py
-for target in arch debian ubuntu fedora; do
-  python3 scripts/build.py orbits "$target"
-done
-scripts/assemble stage </dev/null
-tests/staging
-python3 -m http.server 8000 --bind 127.0.0.1 --directory .work/site
-```
-
-For Arch alone, run only the Arch build and set the matrix on assembly.
+Use a fresh directory with curl and GnuPG installed. Run this first on every distribution.
 
 ```sh
-MATRIX='{"include":[{"app":"orbits","target":"arch"}]}' scripts/assemble stage </dev/null
-tests/staging
+curl -fsSLo niruxx.asc https://niruxx.github.io/repository/keys/niruxx.asc &&
+  gpg --show-keys --fingerprint niruxx.asc
 ```
 
-Arch maintainers with devtools can substitute `scripts/chroot "$HOME/.cache/niruxx-chroot" orbits` for the OCI build. This requires chroot privileges. Recipes are templates rendered with the pinned archive hash and version before makepkg runs.
+Compare the **entire primary fingerprint** against a separate trusted announcement from niruxx. Stop if the download fails, the fingerprint differs or you cannot confirm it independently. Keep the verified file in your current directory for the next step. No GitHub login or access token is required.
 
-## Extend
+## Arch Linux
 
-Add a reviewed catalog entry with an exact numeric release, commit, SHA-256 and per-target revision. Provide templates in packages/NAME, one dependency command per target in TARGET.deps and tests. The current adapters expect one any/all/noarch package matching NAME. Add an adapter for other layouts or version schemes. Keep target identifiers stable across published suites. Review generated packages before enabling production. Never silently replace a release at the same version and revision.
+Import the verified certificate. Replace `FULL_PRIMARY_FINGERPRINT` with the complete fingerprint you checked above, without spaces. Local signing gives this key trust in Pacman’s keyring.
 
-Infrastructure is licensed under GPL-3.0-or-later. Orbits recipes adapt the upstream 0.3.0 packaging under its GPL-3.0-or-later terms. Upstream licenses remain unchanged.
+```sh
+sudo pacman-key --add niruxx.asc
+sudo pacman-key --lsign-key FULL_PRIMARY_FINGERPRINT
+```
+
+Append this block once at the end of `/etc/pacman.conf`. Keep the literal `$arch`.
+
+```ini
+[niruxx]
+SigLevel = Required DatabaseRequired
+Server = https://niruxx.github.io/repository/arch/$arch
+```
+
+```sh
+sudo pacman -Syu niruxx/orbits
+```
+
+Future updates arrive through `sudo pacman -Syu`.
+
+## Debian 13
+
+For **trixie** only. Use the verified certificate from the first step.
+
+```sh
+sudo install -Dm644 niruxx.asc /etc/apt/keyrings/niruxx.asc
+sudo tee /etc/apt/sources.list.d/niruxx.sources >/dev/null <<'SOURCE'
+Types: deb
+URIs: https://niruxx.github.io/repository/debian/
+Suites: trixie
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/niruxx.asc
+SOURCE
+sudo apt update && apt-cache policy orbits
+```
+
+Confirm the candidate comes from the Debian URL above, then run `sudo apt install orbits`. Update with `sudo apt update && sudo apt upgrade`.
+
+## Ubuntu 26.04
+
+For **resolute** only. Ubuntu has its own builds and index. Use only the Ubuntu source on this system.
+
+```sh
+sudo install -Dm644 niruxx.asc /etc/apt/keyrings/niruxx.asc
+sudo tee /etc/apt/sources.list.d/niruxx.sources >/dev/null <<'SOURCE'
+Types: deb
+URIs: https://niruxx.github.io/repository/ubuntu/
+Suites: resolute
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/niruxx.asc
+SOURCE
+sudo apt update && apt-cache policy orbits
+```
+
+Confirm the candidate comes from the Ubuntu URL above, then run `sudo apt install orbits`. Update with `sudo apt update && sudo apt upgrade`.
+
+## Fedora 45
+
+Keep the quoted heredoc delimiter so DNF expands `$releasever` and `$basearch` itself.
+
+```sh
+sudo install -Dm644 niruxx.asc /etc/pki/rpm-gpg/niruxx.asc
+sudo tee /etc/yum.repos.d/niruxx.repo >/dev/null <<'REPO'
+[niruxx]
+name=niruxx Linux packages
+baseurl=https://niruxx.github.io/repository/fedora/$releasever/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/niruxx.asc
+REPO
+sudo dnf --refresh install orbits
+```
+
+Check the fingerprint at every import prompt. DNF may ask separately for the repository and package keys. Update with `sudo dnf upgrade --refresh`.
+
+## Troubleshooting and removal
+
+- **404 or missing index** — check the [live status](https://niruxx.github.io/repository/), release number and architecture. Disable an unavailable source until it is ready.
+- **Signature error** — stop, compare the fingerprint and check for a key rotation announcement. Keep verification enabled.
+- **Stop receiving updates** — remove the `[niruxx]` block from Pacman, `/etc/apt/sources.list.d/niruxx.sources` from APT or `/etc/yum.repos.d/niruxx.repo` from DNF. Refresh the package manager. On Arch, remove the locally trusted key with `sudo pacman-key --delete FULL_PRIMARY_FINGERPRINT` if no other source needs it. Removing a source leaves installed software in place.
+
+## Maintainers
+
+[Build locally](docs/development.md) · [Signing and deployment](docs/operations.md) · [Architecture](docs/design.md) · [Upstream review](docs/upstreams.md) · [Test results](docs/validation.md)
+
+Packaging infrastructure is GPL-3.0-or-later. Upstream licenses remain unchanged.
