@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 from build import catalog
 from metadata import identity
+import installer
 
 WEB = Path(__file__).with_name('web')
 DISTROS = {'arch': 'Arch Linux', 'debian': 'Debian 13', 'fedora': 'Fedora 45', 'ubuntu': 'Ubuntu 26.04'}
@@ -91,6 +92,8 @@ def workspace(target, apps, base, fingerprint):
             {snippet(cmd + packages)}
             <div class="links"><a href="{url}">Source code ↗</a><a href="{url.split('/tree/')[0]}/releases">Releases ↗</a></div>
             </article>""")
+    effect = ('Arch runs a full system upgrade and installs nightowls-keyring.' if target == 'arch'
+              else 'This adds the signed source and refreshes package metadata. No apps are installed.')
     download = '' if target == 'arch' else snippet(
         f'curl -fsSLo nightowls.asc {base}/keys/nightowls.asc\ngpg --show-keys --fingerprint nightowls.asc')
     return f"""<section data-target="{target}">
@@ -98,12 +101,17 @@ def workspace(target, apps, base, fingerprint):
     <div class="detail">{''.join(panels)}</div>
     <dialog><form method="dialog"><button aria-label="Close">×</button></form>
     <h2>Set up {DISTROS[target]}</h2>
-    <p>Existing sources keep working. Configure only one copy of the repository.</p>
+    <p>Paste this command into a terminal with Bash, curl and sudo. {effect}</p>
+    {snippet(installer.command(target, base))}
+    <p>The command checks the <a href="https://github.com/niruxx/repository/blob/main/scripts/setup.sh">installer</a> before running it. Confirm the fingerprint independently before answering yes.</p>
+    <code>{escape(fingerprint)}</code>
+    <details><summary>Manual setup</summary>
     <h3>1. Verify the signing key</h3>
     {download}
     <p>Compare the complete primary fingerprint with an independent announcement from the maintainer. The certificate still displays “niruxx Linux Packages”. Stop if you cannot verify it.</p>
     {snippet(fingerprint)}
     <h3>2. Add the repository</h3>{setup(target, base, fingerprint)}
+    </details>
     <p>Return to the package browser and run the install command for your selection.</p>
     </dialog></section>"""
 

@@ -9,6 +9,7 @@ import time
 import urllib.error
 import urllib.request
 
+import installer
 from build import catalog
 from metadata import arch, apt, fedora, identity, inspect, digest, require, run
 from plan import version
@@ -143,6 +144,7 @@ def main(production):
         dict(app=a, target=t) for a, cfg in catalog['apps'].items() for t in cfg['revision']]
     changed = assemble(rows, active, signer)
     from landing import render
+    installer.publish(site, base, fingerprint if production else None)
     page = render(active, base, fingerprint if production else 'UNSIGNED STAGING')
     index = site / 'index.html'
     if not changed and index.exists() and index.read_text() == page:

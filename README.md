@@ -3,6 +3,8 @@
 Install native x86_64 applications and receive updates through Pacman, APT or DNF. The [package browser](https://niruxx.github.io/repository/) shows the exact published versions and setup instructions for each distribution.
 
 **[Check live availability and package versions](https://niruxx.github.io/repository/)** · [Build results](https://github.com/niruxx/repository/actions/workflows/reconcile.yml)
+For one-command setup, select your distribution in the [package browser](https://niruxx.github.io/repository/) and open **Set up repository**. Run the command as your regular user with Bash, curl and sudo. Verify the signing fingerprint independently before confirming. Arch performs a full system upgrade and installs `nightowls-keyring`. Debian, Ubuntu and Fedora refresh package metadata. Manual instructions follow below.
+
 
 > **Before you add a source**, check that the live page lists your distribution, a package version and a signing fingerprint. If any are missing, wait before configuring your package manager.
 
