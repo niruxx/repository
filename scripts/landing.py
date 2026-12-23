@@ -9,7 +9,7 @@ DISTROS = {'arch': 'Arch Linux', 'debian': 'Debian 13', 'fedora': 'Fedora 45', '
 APPS = {
     'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
     'flamenco-greeter': ('Flamenco Greeter', 'Login screen', 'A Wayland login screen for greetd that shares the theme and widgets of Flamenco Shell. Preview it before changing your login service.'),
-    'biri': ('Biri', 'Wayland compositor', 'Our Niri fork adds vertical scrolling, custom shaders and a carousel overview. Keep using your Niri configuration and commands.'),
+    'biri': ('Biri', 'Wayland compositor', 'Biri is a fork of Niri maintained by <a href="https://github.com/barrulus/biri">barrulus</a>. This package comes from <a href="https://github.com/niruxx/biri">niruxx’s fork of Biri</a>, which adds gaming and remote play improvements.'),
     'channex': ('Channex', 'Imageboard browser', 'Browse boards, follow threads and view media in a native GTK 4 and libadwaita app.'),
     'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
 }
@@ -73,7 +73,7 @@ def workspace(target, apps, base, fingerprint):
             if name == 'flamenco-greeter':
                 note += ' Installs Flamenco Shell and greetd. Run <code>flamenco-greeter preview</code> before enabling it.'
         if target == 'fedora' and name in ('channex', 'biri'):
-            note += ' Upstream RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
+            note += ' RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
         packages = ('quickshell ' if name.startswith('flamenco-') and target != 'arch' else '') + name
         cmd = {'arch': 'sudo pacman -Syu niruxx/', 'fedora': 'sudo dnf --refresh install '}.get(target, 'sudo apt install ')
         extra = f'<aside>{note}</aside>' if note else ''

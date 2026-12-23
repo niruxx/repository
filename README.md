@@ -19,15 +19,15 @@ Install native x86_64 applications and receive updates through Pacman, APT or DN
 | --- | --- | --- | --- |
 | [Flamenco Shell](https://github.com/niruxx/Flamenco) | `flamenco-shell` | Preview | — |
 | [Flamenco Greeter](https://github.com/niruxx/Flamenco-Greeter) | `flamenco-greeter` | Preview | — |
-| [Biri](https://github.com/niruxx/biri) | `biri` | Gaming preview | — |
+| [Biri](https://github.com/barrulus/biri) ([niruxx fork](https://github.com/niruxx/biri)) | `biri` | Gaming preview | — |
 | [Channex](https://github.com/niruxx/Channex) | `channex` | Stable | — |
 | [Orbits](https://github.com/niruxx/Orbits) | `orbits` | Stable | Stable |
 
 The examples below use Orbits. Substitute the package name you want, or copy the individual command from the package browser.
 
-- **Biri conflicts with Niri.** Review any replacement prompt before proceeding. Biri retains the niri command and configuration paths. Avoid switching compositors during an active session.
+- **Biri** is maintained by [barrulus](https://github.com/barrulus/biri). These packages come from [niruxx’s fork](https://github.com/niruxx/biri) with gaming and remote play improvements. **Biri conflicts with Niri.** Review any replacement prompt before proceeding. Biri retains the niri command and configuration paths. Avoid switching compositors during an active session.
 - **Flamenco Shell and Greeter** need Quickshell and a Wayland compositor. On Debian 13 enable [official trixie-backports](https://backports.debian.org/Instructions/) first. Include `quickshell` in the APT or DNF install command. Greeter installs greetd and needs Shell. Try `flamenco-greeter preview` before changing the login service.
-- **Channex on Debian** uses GTK’s shortcut window for libadwaita 1.7 compatibility. The upstream Channex and Biri RPMs carry Fedora 43 and 44 release suffixes respectively. See the [package provenance notes](docs/upstreams.md).
+- **Channex on Debian** uses GTK’s shortcut window for libadwaita 1.7 compatibility. The Channex and Biri RPMs carry Fedora 43 and 44 release suffixes respectively. See the [package provenance notes](docs/upstreams.md).
 
 ## Verify the public key
 

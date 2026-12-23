@@ -93,6 +93,8 @@ class Pipeline(unittest.TestCase):
         page = render(active, 'https://example.org', 'F' * 40)
         self.assertEqual(page.count('<article data-panel='), 16)
         self.assertIn('Conflicts with Niri', page)
+        self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 3)
+        self.assertEqual(page.count('niruxx’s fork of Biri'), 3)
         self.assertIn('trixie-backports', page)
         self.assertIn('sudo pacman -Syu niruxx/biri', page)
         self.assertNotIn('@@', page)
