@@ -8,7 +8,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import gzip
 
-from build import catalog
+from build import catalog, pkgarch, release_asset
 
 
 def run(*args, cwd=None):
@@ -28,30 +28,38 @@ def require(ok, message):
 
 def identity(app, target, version, revision):
     suite = catalog['targets'][target][1]
-    v = f'{version}-{revision}'
+    asset = release_asset(app, target)
+    arch = pkgarch(app, target)
+    v = asset['native'] if asset else f"{version.replace('-rc', '~rc')}-{revision}"
     if target == 'arch':
-        return f'arch/{suite}/{app}-{v}-any.pkg.tar.zst', v
+        return f'arch/{suite}/{app}-{v}-{arch}.pkg.tar.zst', v
     if target == 'fedora':
-        v += '.fc' + suite
-        return f'fedora/{suite}/x86_64/{app}-{v}.noarch.rpm', v
-    v += '+' + suite + '1'
-    return f'{target}/pool/main/{app[0]}/{app}/{app}_{v}_all.deb', v
+        if not asset:
+            v += '.fc' + suite
+        return f'fedora/{suite}/x86_64/{app}-{v}.{arch}.rpm', v
+    if not asset:
+        v += '+' + suite + '1'
+    return f'{target}/pool/main/{app[0]}/{app}/{app}_{v}_{arch}.deb', v
 
 
 def inspect(path, target, app, expected):
+    arch = pkgarch(app, target)
+    asset = release_asset(app, target)
+    if asset:
+        require(digest(path) == asset['sha256'], 'Upstream artifact hash mismatch')
     if target == 'arch':
         run('zstd', '-qt', path)
         fields = run('bsdtar', '-xOf', path, '.PKGINFO').splitlines()
         require(f'pkgname = {app}' in fields and f'pkgver = {expected}' in fields
-                and 'arch = any' in fields, 'Arch identity mismatch')
+                and f'arch = {arch}' in fields, 'Arch identity mismatch')
     elif target == 'fedora':
         run('rpmkeys', '--checksig', path)
         actual = run('rpm', '-qp', '--qf', '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}', path)
-        require(actual == f'{app} {expected} noarch', 'RPM identity mismatch')
+        require(actual == f'{app} {expected} {arch}', 'RPM identity mismatch')
     else:
         run('dpkg-deb', '--contents', path)
         actual = run('dpkg-deb', '-W', '--showformat=' + '${Package} ${Version} ${Architecture}', path)
-        require(actual == f'{app} {expected} all', 'DEB identity mismatch')
+        require(actual == f'{app} {expected} {arch}', 'DEB identity mismatch')
 
 
 def arch(root, packages, sign):

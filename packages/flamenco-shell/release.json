@@ -1,0 +1,20 @@
+{
+  "arch": {
+    "file": "flamenco-shell-1.0.0rc1-28-any.pkg.tar.zst",
+    "sha256": "3a92332c0867cf151910a2f6b65ca12290695c9f54775450f2fa8189fe0b6380",
+    "native": "1.0.0rc1-28",
+    "revision": 28
+  },
+  "debian": {
+    "file": "flamenco-shell_1.0.0rc1-28_all.deb",
+    "sha256": "2dcbbf9fe7a1f3bbfaefcd8b4d41037607b98adab14e3a0b582b81952b5041fb",
+    "native": "1.0.0~rc1-28",
+    "revision": 28
+  },
+  "fedora": {
+    "file": "flamenco-shell-1.0.0rc1-28.noarch.rpm",
+    "sha256": "a814444aa06302304f38d8e89664328b2ba6f1e32cfc5a7ff7d3eb833c1b4be3",
+    "native": "1.0.0~rc1-28",
+    "revision": 28
+  }
+}

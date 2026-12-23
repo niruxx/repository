@@ -12,13 +12,25 @@ catalog = json.loads(Path('manifests/catalog.json').read_text())
 engine = os.environ.get('ENGINE', 'podman')
 
 
+def release_asset(name, target):
+    path = Path('packages', name, 'release.json')
+    if path.exists():
+        return json.loads(path.read_text()).get(target)
+
+
+def pkgarch(name, target):
+    if catalog['apps'][name].get('machine_code'):
+        return 'amd64' if target in ('debian', 'ubuntu') else 'x86_64'
+    return dict(arch='any', debian='all', ubuntu='all', fedora='noarch')[target]
+
+
 def run(*args):
     subprocess.run([engine, *args], check=True)
 
 
 def prepare(work, name, target):
     app = catalog['apps'][name]
-    version = app['version']
+    version = app['version'].replace('-rc', '~rc')
     revision = str(app['revision'][target])
     repo, commit = app['repo'], app['commit']
     url = f'https://codeload.github.com/{repo}/tar.gz/{commit}'
@@ -45,15 +57,40 @@ def prepare(work, name, target):
 
 def build(name, target):
     image, _ = catalog['targets'][target]
+    app = catalog['apps'][name]
+    revision = app['revision'][target]
+    asset = release_asset(name, target)
+    if asset:
+        from metadata import identity, digest
+        if revision != asset['revision']:
+            raise ValueError('Upstream asset needs a matching native revision')
+        rel, _ = identity(name, target, app['version'], revision)
+        url = "https://github.com/{}/releases/download/{}/{}".format(
+            app['repo'], app['tag'], asset['file'])
+        out = Path('.work/build', name, target)
+        out.mkdir(parents=True, exist_ok=True)
+        if any(out.iterdir()):
+            raise ValueError(f'Clear previous output in {out}')
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            file = Path(tmp, 'asset')
+            subprocess.run(['curl', '-fsSL', '--retry', '4', '--proto', '=https',
+                            url, '-o', file], check=True)
+            if digest(file) != asset['sha256']:
+                raise ValueError('Release digest mismatch')
+            file.rename(out / Path(rel).name)
+        print('Verified', asset['file'], asset['sha256'])
+        return
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         prepare(work, name, target)
         deps = Path('packages', name, target + '.deps').read_text().strip()
+        fetch = Path('packages', name, target + '.fetch')
+        prefetch = 'RUN ' + fetch.read_text() if fetch.exists() else ''
         tag = f'nxpkg-{name}-{target}'
         (work / 'Dockerfile').write_text(
             f'FROM docker.io/library/{image}\nRUN {deps}\n'
             'RUN useradd -m builder && install -d -o builder -g builder /work\nCOPY --chown=builder:builder . /work/\n'
-            'WORKDIR /work\nUSER builder\n')
+            'WORKDIR /work\nUSER builder\n' + prefetch)
         run('build', '--pull' if engine == 'docker' else '--pull=always', '--no-cache', '-t', tag, tmp)
         cid = subprocess.check_output([engine, 'create', '--network=none', tag,
                                        'bash', 'native', target], text=True).strip()

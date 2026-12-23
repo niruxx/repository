@@ -1,0 +1,14 @@
+{
+  "arch": {
+    "file": "channex-0.2.0-1-x86_64.pkg.tar.zst",
+    "sha256": "4da5667a5b57280cad1b12a86461a90d188eca818b79fd7bc6cf7453146b45e4",
+    "native": "0.2.0-1",
+    "revision": 1
+  },
+  "fedora": {
+    "file": "channex-0.2.0-1.fc43.x86_64.rpm",
+    "sha256": "5de3ca7e5b5b26878d218e83c5934968d728e857913c58d2542a77da1f2fdcd8",
+    "native": "0.2.0-1.fc43",
+    "revision": 1
+  }
+}

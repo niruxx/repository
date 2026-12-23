@@ -20,7 +20,7 @@ def fetch(repo, endpoint):
 
 class Pipeline(unittest.TestCase):
     def test_allowlist(self):
-        self.assertEqual(len(discover(fetch=fetch)), 4)
+        self.assertEqual(len(discover('orbits', fetch=fetch)), 4)
         for args in [('bad',), ('orbits', '../'), ('orbits', 'arch', '1;id'),
                      ('orbits', '', '01.0.0'), ('', '', '1.2.3')]:
             with self.assertRaises(ValueError):
@@ -28,7 +28,7 @@ class Pipeline(unittest.TestCase):
 
     def test_moved_tag(self):
         with self.assertRaises(ValueError):
-            discover(fetch=lambda r, p: dict(fetch(r, p), sha='0' * 40))
+            discover('orbits', fetch=lambda r, p: dict(fetch(r, p), sha='0' * 40))
 
     def test_release_order(self):
         self.assertGreater(version('1.10.0'), version('1.9.9'))
@@ -42,7 +42,7 @@ class Pipeline(unittest.TestCase):
     def test_missing(self):
         with patch('snapshot.site', Path('/absent')), patch('pathlib.Path.is_file', return_value=False):
             with self.assertRaises(ValueError):
-                assemble(discover(fetch=fetch), {})
+                assemble(discover('orbits', fetch=fetch), {})
 
     def test_trust(self):
         page = render({t: {'orbits': dict(version='1.2.3', revision=4, commit=cfg['commit'])}
@@ -67,3 +67,32 @@ class Pipeline(unittest.TestCase):
             download(dest.name, dest)
             self.assertEqual(fetch.call_count, 2)
             self.assertEqual(dest.read_bytes(), b'complete')
+
+    def test_preview_pin_and_artifact(self):
+        from build import release_asset
+        app = catalog['apps']['flamenco-shell']
+        asset = release_asset('flamenco-shell', 'arch')
+        record = dict(draft=False, prerelease=True, tag_name=app['tag'],
+                      assets=[dict(name=asset['file'], digest='sha256:' + asset['sha256'])])
+        def lookup(repo, path):
+            return [record] if path.startswith('releases') else {'sha': app['commit']}
+        self.assertEqual(len(discover('flamenco-shell', 'arch', fetch=lookup)), 1)
+        record['assets'][0]['digest'] = 'wrong'
+        with self.assertRaises(ValueError):
+            discover('flamenco-shell', 'arch', fetch=lookup)
+        self.assertLess(version('1.0.0-rc1'), version('1.0.0'))
+
+    def test_package_browser(self):
+        from metadata import identity
+        active = {}
+        for name, app in catalog['apps'].items():
+            for target, revision in app['revision'].items():
+                item = dict(version=app['version'], revision=revision, commit=app['commit'])
+                active.setdefault(target, {})[name] = item
+                self.assertIn(name, identity(name, target, app['version'], revision)[0])
+        page = render(active, 'https://example.org', 'F' * 40)
+        self.assertEqual(page.count('<article data-panel='), 16)
+        self.assertIn('Conflicts with Niri', page)
+        self.assertIn('trixie-backports', page)
+        self.assertIn('sudo pacman -Syu niruxx/biri', page)
+        self.assertNotIn('@@', page)

@@ -1,16 +1,19 @@
-"""Only reviewed, pinned stable tags can enter the build matrix."""
+"""Only exact reviewed release tags can enter the build matrix."""
 import json
 import os
 import re
 import urllib.request
 
-from build import catalog
+from build import catalog, release_asset
 
 
 def version(tag):
+    if isinstance(tag, str) and re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+-rc[1-9][0-9]*', tag):
+        core, rc = tag.split('-rc')
+        return version(core)[:3] + (0, int(rc))
     if not isinstance(tag, str) or not re.fullmatch(r'(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}', tag, re.ASCII):
         raise ValueError('Expected a numeric X.Y.Z release')
-    return tuple(map(int, tag.split('.')))
+    return tuple(map(int, tag.split('.'))) + (1, 0)
 
 
 def api(repo, path):
@@ -31,19 +34,30 @@ def discover(name='', target='', tag='', fetch=api):
     for key in [name] if name else apps:
         cfg = apps[key]
         repo = cfg['repo']
-        if tag:
-            version(tag)
-        release = fetch(repo, 'releases/tags/' + tag if tag else 'releases/latest')
+        if target and target not in cfg['revision'] and not name:
+            continue
+        version(cfg['version'])
+        expected = cfg.get('tag', cfg['version'])
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,80}', expected) or tag and tag != expected:
+            raise ValueError('Only the reviewed tag may be requested')
+        preview = cfg.get('preview', False)
+        if preview and not tag:
+            release = fetch(repo, 'releases?per_page=1')[0]
+        else:
+            release = fetch(repo, 'releases/tags/' + expected if tag else 'releases/latest')
         actual = release['tag_name']
-        if release['draft'] or release['prerelease'] or tag and actual != tag:
-            raise ValueError('Only stable releases are eligible')
-        if version(actual) != version(cfg['version']):
+        if release['draft'] or release['prerelease'] != preview or actual != expected:
             raise ValueError(f'{repo} {actual} differs from reviewed pin. Review and update catalog.')
         if fetch(repo, 'commits/' + actual)['sha'] != cfg['commit']:
             raise ValueError('Tag moved')
         for distro in [target] if target else cfg['revision']:
             if distro not in catalog['targets'] or distro not in cfg['revision']:
                 raise ValueError('Unsupported combination')
+            asset = release_asset(key, distro)
+            if asset:
+                hashes = {a['name']: a['digest'] for a in release['assets']}
+                if hashes.get(asset['file']) != 'sha256:' + asset['sha256']:
+                    raise ValueError('Release asset missing or changed')
             rows.append(dict(app=key, target=distro))
     return rows
 

@@ -78,11 +78,13 @@ def assemble(rows, active, signer=None):
         app, target = row['app'], row['target']
         cfg = catalog['apps'][app]
         item = dict(version=cfg['version'], revision=cfg['revision'][target], commit=cfg['commit'])
+        rel, expected = identity(app, target, item['version'], item['revision'])
+        if 'tag' in cfg:
+            item.update(path=rel, native=expected, preview=cfg.get('preview', False))
         current = active.setdefault(target, {})
         if not advance(current.get(app), item):
             print('Already published:', app, target)
             continue
-        rel, expected = identity(app, target, item['version'], item['revision'])
         dest = site / rel
         require(not dest.exists(), 'Immutable path collision')
         src = Path('.work/build', app, target, dest.name)
@@ -103,7 +105,7 @@ def assemble(rows, active, signer=None):
         files = []
         for app, item in active[target].items():
             path, _ = identity(app, target, item['version'], item['revision'])
-            files.append(site / path)
+            files.append(site / item.get('path', path))
         if target in ('debian', 'ubuntu'):
             apt(site / target, catalog['targets'][target][1], files, signer)
         else:
@@ -138,11 +140,14 @@ def main(production):
         shutil.copyfile(public, site / 'keys/niruxx.asc')
     rows = json.loads(os.environ['MATRIX'])['include'] if 'MATRIX' in os.environ else [
         dict(app=a, target=t) for a, cfg in catalog['apps'].items() for t in cfg['revision']]
-    if not assemble(rows, active, signer):
+    changed = assemble(rows, active, signer)
+    from landing import render
+    page = render(active, base, fingerprint if production else 'UNSIGNED STAGING')
+    index = site / 'index.html'
+    if not changed and index.exists() and index.read_text() == page:
         print('No changes')
         return
-    from landing import render
-    (site / 'index.html').write_text(render(active, base, fingerprint if production else 'UNSIGNED STAGING'))
+    index.write_text(page)
     files = {}
     for path in site.rglob('*'):
         require(not path.is_symlink(), 'Unmaterialized link')

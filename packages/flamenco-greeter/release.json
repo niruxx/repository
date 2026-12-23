@@ -1,0 +1,8 @@
+{
+  "arch": {
+    "file": "flamenco-greeter-1.0.0rc1-4-any.pkg.tar.zst",
+    "sha256": "f66c3a610c69cba6fae6eb40d9273f0b0189999cd4579566fc5f1aaa6fc622aa",
+    "native": "1.0.0rc1-4",
+    "revision": 4
+  }
+}

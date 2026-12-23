@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = configure ]; then
+    systemd-sysusers flamenco-greeter.conf
+    systemd-tmpfiles --create flamenco-greeter.conf
+fi
+#DEBHELPER#

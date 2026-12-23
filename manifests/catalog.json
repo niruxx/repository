@@ -1,9 +1,21 @@
 {
   "targets": {
-    "arch": ["archlinux:latest", "x86_64"],
-    "debian": ["debian:trixie", "trixie"],
-    "ubuntu": ["ubuntu:26.04", "resolute"],
-    "fedora": ["fedora:45", "45"]
+    "arch": [
+      "archlinux:latest",
+      "x86_64"
+    ],
+    "debian": [
+      "debian:trixie",
+      "trixie"
+    ],
+    "ubuntu": [
+      "ubuntu:26.04",
+      "resolute"
+    ],
+    "fedora": [
+      "fedora:45",
+      "45"
+    ]
   },
   "apps": {
     "orbits": {
@@ -11,7 +23,66 @@
       "version": "0.3.0",
       "commit": "c7a38f88e085e382f3fd8774c51c805990cf738d",
       "sha256": "a4b56baff698fc953c088010042a2e87e7b90b4a07c2eaa3245a4305a2827b9f",
-      "revision": {"arch": 3, "debian": 2, "ubuntu": 2, "fedora": 2}
+      "revision": {
+        "arch": 3,
+        "debian": 2,
+        "ubuntu": 2,
+        "fedora": 2
+      }
+    },
+    "flamenco-shell": {
+      "repo": "niruxx/Flamenco",
+      "version": "1.0.0-rc1",
+      "tag": "RC1-28",
+      "preview": true,
+      "commit": "1377cd713c1b6544899e6641a2abc41dc7cff105",
+      "sha256": "9face98b04ee6310b8004617cec09816e9034b6151d72efff5e8858cf312045d",
+      "revision": {
+        "arch": 28,
+        "debian": 28,
+        "fedora": 28
+      }
+    },
+    "flamenco-greeter": {
+      "repo": "niruxx/Flamenco-Greeter",
+      "version": "1.0.0-rc1",
+      "tag": "1.0.0rc1-4",
+      "preview": true,
+      "commit": "1bce47cd19a3a6339c6d3ef6a362bc1203536eef",
+      "sha256": "66964ea929d29cc44114f070c5ef102046883525969aacb91dd408da5c92590a",
+      "revision": {
+        "arch": 4,
+        "debian": 4,
+        "fedora": 4
+      }
+    },
+    "biri": {
+      "repo": "niruxx/biri",
+      "version": "26.4.0",
+      "tag": "gaming-2026.12.22-rc1",
+      "preview": true,
+      "commit": "b4f83079ccb59b48423f9fc06fef15f595c36972",
+      "sha256": "5f6abcff7c2f9a422052f4a1b7573a92aa229f8b46829526b9a6e0cfb8db02f4",
+      "revision": {
+        "arch": 1,
+        "debian": 1,
+        "fedora": 1
+      },
+      "machine_code": true
+    },
+    "channex": {
+      "repo": "niruxx/Channex",
+      "version": "0.2.0",
+      "tag": "0.2.0",
+      "preview": false,
+      "commit": "4ab5d423d30e4af97bb341fd846cb1b442bb5f4b",
+      "sha256": "0f50e17619c6fea1e11df92e34327e65972e486db4810a17b047c866f68e8ce6",
+      "revision": {
+        "arch": 1,
+        "debian": 1,
+        "fedora": 1
+      },
+      "machine_code": true
     }
   }
 }
