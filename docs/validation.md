@@ -7,4 +7,6 @@ On an Arch host using rootless Podman, resolved the live Orbits tag and built th
 * Fedora 0.3.0-2.fc45 built and passed package listing and createrepo_c checks. Fedora 45 refused the unsigned install. Verification remained enabled.
 * Unit tests cover allowlists, tag movement, revision order, duplicates, missing inputs, trust settings, Action pins and simulated R2 failure ordering. A truncated Arch file failed assembly. A production invocation without a fingerprint failed closed. Staging produced no deploy marker.
 
-Still untested: devtools chroot path, hosted Docker Actions, real GPG operations, signed repository installs/upgrades, cross-run recovery from a live snapshot, Pages deployment and R2/Worker service. No key or credentials were provisioned. Before public use complete the protected rollout in operations.md.
+[Hosted staging](https://github.com/niruxx/repository/actions/runs/51225462825) passed discovery, all four Docker builds and combined metadata checks. [Initial Pages deployment](https://github.com/niruxx/repository/actions/runs/51225595294) served only a status page. The one-time workflow was retired to protect future snapshots.
+
+Still untested: devtools chroot path, real GPG operations, signed repository installs/upgrades, cross-run recovery from a live snapshot, signed Pages deployment and R2/Worker service. Before public use complete the protected rollout in operations.md.
