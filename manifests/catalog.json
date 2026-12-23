@@ -93,6 +93,21 @@
         "arch": 1
       },
       "local_keyring": true
+    },
+    "athena": {
+      "repo": "niruxx/Athena",
+      "version": "4.0.2",
+      "tag": "4.0.2",
+      "preview": false,
+      "commit": "f030e7a1ea307fe9180d4b2cd0bccf6e9e41545e",
+      "sha256": "e0002d34c125f10e5ede0f1c9d0fdb3382d1225525086f7e8fe7ed14d2a440ac",
+      "revision": {
+        "arch": 1,
+        "fedora": 1,
+        "debian": 1,
+        "ubuntu": 1
+      },
+      "machine_code": true
     }
   }
 }

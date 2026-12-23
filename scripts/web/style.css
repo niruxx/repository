@@ -41,7 +41,7 @@ em{display:block;font:400 13px/1.55 system-ui;color:var(--dim)}
 .arrow{margin-left:auto;font-size:22px;color:var(--dim)}
 .badge{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 16%,#13101d)}
 .badge .icon{width:55%;height:55%}
-.flamenco-shell{--ink:#ff9db9}.flamenco-greeter{--ink:#f4ca85}.biri{--ink:#b7a6ff}.channex{--ink:#83e5d6}.orbits{--ink:#8ecaff}
+.flamenco-shell{--ink:#ff9db9}.flamenco-greeter{--ink:#f4ca85}.biri{--ink:#b7a6ff}.athena{--ink:#a4df95}.channex{--ink:#83e5d6}.orbits{--ink:#8ecaff}
 .detail,dialog{padding:clamp(20px,3vw,36px)}
 .heading{gap:20px}
 .heading>div{min-width:0}
@@ -97,3 +97,8 @@ dialog details{margin-top:20px;border-top:1px solid var(--line);padding-top:16px
 dialog summary{cursor:pointer;color:var(--accent);font-weight:600}
 dialog>.snippet{align-items:flex-start}
 dialog>.snippet pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.shots{display:flex;gap:12px;margin-top:22px;overflow-x:auto;padding:3px 3px 10px;scroll-snap-type:x proximity}
+.shots a{flex:1 0 140px;min-width:0;scroll-snap-align:start;font-size:13px}
+.shots img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:var(--high);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.shots a:hover img,.shots a:focus-visible img{border-color:var(--accent)}
+article details{margin-top:20px}

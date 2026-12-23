@@ -26,3 +26,9 @@ Still untested: devtools chroot path, signed version upgrades and live R2/Worker
 The [expanded production run](https://github.com/niruxx/repository/actions/runs/51234607334) passed all 16 preparation jobs and combined staging validation. Nine binaries were checked against exact upstream release hashes. The additional source builds cover Greeter on Debian and Fedora plus Channex on Debian. The local Channex test suite reported 50 passes and four ignored cases. Native dependency resolution succeeded with official trixie-backports enabled for Quickshell. Both rebuilt Greeter service files invoke /usr/bin/python3.
 
 Chromium tested selection, install commands, setup dialogs and horizontal fit across all 16 combinations at 375, 768 and 1400 pixels. No graphical desktop session or display-manager switch was exercised.
+
+## Athena 4.0.2
+
+All 15 unit tests passed. Live discovery returned 21 entries including Athena on all four targets. The four imports matched the pinned SHA-256 values. Extraction into separate temporary directories confirmed an executable x86-64 `/usr/bin/athena` and the Athena desktop entry in each payload.
+
+Athena-only staging stopped with `scripts/assemble: line 11: podman: command not found`. Docker was also unavailable. Staging inventory, package manager installations, dependency resolution (including the shared DEB on Ubuntu), and desktop launch remain untested.

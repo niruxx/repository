@@ -11,10 +11,40 @@ APPS = {
     'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
     'flamenco-greeter': ('Flamenco Greeter', 'Login screen', 'A Wayland login screen for greetd that shares the theme and widgets of Flamenco Shell. Preview it before changing your login service.'),
     'biri': ('Biri', 'Wayland compositor', 'Biri is a fork of Niri maintained by <a href="https://github.com/barrulus/biri">barrulus</a>. This package comes from <a href="https://github.com/niruxx/biri">niruxx’s fork of Biri</a>, which adds gaming and remote play improvements.'),
+    'athena': ('Athena', 'Package manager', 'Search, install, update and remove software from your distribution, Flatpak and Snap in one GTK app.'),
     'channex': ('Channex', 'Imageboard browser', 'Browse boards, follow threads and view media in a native GTK 4 and libadwaita app.'),
     'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
     'nightowls-keyring': ('NightOwls Keyring', 'Repository keys', 'Keeps the NightOwls public signing certificate current through Pacman. For a first install, open Set up repository to establish trust.'),
 }
+
+
+# Pin documentation separately when screenshots postdate the packaged release.
+SHOTS = {
+    'athena': ('docs/screenshots', [('discover', 'Discover software'), ('installed', 'Installed packages'), ('updates', 'Available updates')]),
+    'flamenco-shell': ('docs/screenshots', [('desktop', 'Desktop'), ('control-center', 'Control center'), ('launcher', 'Launcher')]),
+    'flamenco-greeter': ('docs/screenshots', [('login-dark', 'Login screen'), ('session-picker', 'Session picker'), ('widgets', 'Widgets')]),
+    'biri': ('docs/wiki/img', [('fullscreen-window-in-overview', 'Window overview'), ('blur', 'Blur effect'), ('focus-ring', 'Focus ring')]),
+    'channex': ('screenshots', [('catalog', 'Board catalog'), ('thread', 'Thread view'), ('preferences', 'Preferences')]),
+    'orbits': ('docs/images', [('app-colors', 'App colors'), ('login-screen', 'Login screen editor')]),
+}
+
+
+def gallery(name, title, commit):
+    if name == 'nightowls-keyring':
+        return '<details><summary>Keyring files</summary><pre>/usr/share/pacman/keyrings/\n  nightowls.gpg\n  nightowls-trusted\n  nightowls-revoked</pre></details>'
+    if name not in SHOTS:
+        return ''
+    if name == 'orbits':
+        commit = '95b344265121231d41ab33febadddde8c6082183'
+    folder, shots = SHOTS[name]
+    repo = catalog['apps'][name]['repo']
+    links = []
+    for stem, label in shots:
+        src = f'https://raw.githubusercontent.com/{repo}/{commit}/{folder}/{stem}.png'
+        links.append(f'<a href="{src}" target="_blank" rel="noopener noreferrer">'
+                     f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{src}" alt="{title} — {label}">'
+                     f'<span>{label} ↗</span></a>')
+    return '<div class="shots">' + ''.join(links) + '</div>'
 
 
 def bootstrap(base, fingerprint):
@@ -90,6 +120,7 @@ def workspace(target, apps, base, fingerprint):
             <p>{about}</p>{extra}
             <div class="action"><strong>Install</strong><button class="setup">Set up repository ↗</button></div>
             {snippet(cmd + packages)}
+            {gallery(name, title, item['commit'])}
             <div class="links"><a href="{url}">Source code ↗</a><a href="{url.split('/tree/')[0]}/releases">Releases ↗</a></div>
             </article>""")
     effect = ('Arch runs a full system upgrade and installs nightowls-keyring.' if target == 'arch'

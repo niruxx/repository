@@ -24,6 +24,7 @@ For one-command setup, select your distribution in the [package browser](https:/
 | [Biri](https://github.com/barrulus/biri) ([niruxx fork](https://github.com/niruxx/biri)) | `biri` | Gaming preview | — |
 | [Channex](https://github.com/niruxx/Channex) | `channex` | Stable | — |
 | NightOwls Keyring | `nightowls-keyring` | Arch only | — |
+| [Athena](https://github.com/niruxx/Athena) | `athena` | Stable | Stable |
 | [Orbits](https://github.com/niruxx/Orbits) | `orbits` | Stable | Stable |
 
 The examples below use Orbits. Substitute the package name you want, or copy the individual command from the package browser.
