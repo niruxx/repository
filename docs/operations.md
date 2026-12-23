@@ -2,7 +2,7 @@
 
 ## GitHub
 
-Pages and the repository variables BASE_URL and BACKEND are configured. Both signing and github-pages restrict deployments to main and require niruxx approval. Self-review remains available for a single maintainer. Testing has no credentials. Before enabling production, provision the signing identity below and complete steps 4 and 5.
+Pages and the repository variables BASE_URL and BACKEND are configured. Both signing and github-pages restrict deployments to main and require niruxx approval. Self-review remains available for a single maintainer. Testing has no credentials. Production is enabled. The initial deployment succeeded and BOOTSTRAP was removed. The steps below describe provisioning and recovery.
 
 1. Use the existing public niruxx/repository repository with main as default. Protect main against direct changes, deletion and force pushes. Require review for workflows, recipes, manifests and keys. Enable Actions with read-only default token permissions and allow the pinned official Actions. No PAT is required for Pages.
 2. Create testing (empty), signing, github-pages and optionally r2 environments. Restrict production environments to main, require trusted reviewers and prevent self-review where available. Make sure a reviewer can actually approve. Keep PRODUCTION unset until protection is effective. Signing and R2 credentials belong only to their respective environments.

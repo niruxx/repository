@@ -55,3 +55,15 @@ class Pipeline(unittest.TestCase):
             for line in path.read_text().splitlines():
                 if 'uses: actions/' in line:
                     self.assertRegex(line, r'@[a-f0-9]{40}( |$)')
+
+    def test_restore_retries_reset(self):
+        import io
+        import tempfile
+        from snapshot import download
+        with tempfile.TemporaryDirectory() as directory, patch('snapshot.time.sleep'), \
+                patch('snapshot.urllib.request.urlopen',
+                      side_effect=[ConnectionResetError(), io.BytesIO(b'complete')]) as fetch:
+            dest = Path(directory, 'snapshot.json')
+            download(dest.name, dest)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(dest.read_bytes(), b'complete')

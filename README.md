@@ -4,7 +4,7 @@ Install [Orbits](https://github.com/niruxx/Orbits) and receive updates through y
 
 **[Check live availability and package versions](https://niruxx.github.io/repository/)** · [Build results](https://github.com/niruxx/repository/actions/workflows/reconcile.yml)
 
-> **Before you add a source**, check that the live page lists your distribution, a package version and a signing fingerprint. If it says “Waiting for the first signed release”, stop here. The website can be online before the package feeds are available.
+> **Before you add a source**, check that the live page lists your distribution, a package version and a signing fingerprint. If any are missing, wait before configuring your package manager.
 
 | Distribution | Setup | Package index |
 | --- | --- | --- |

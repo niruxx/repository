@@ -5,6 +5,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 from build import catalog
@@ -28,16 +30,32 @@ def sign(path, suffix='.sig'):
         run('gpg', '--verify', dest, path)
 
 
+def download(name, dest):
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(base + '/' + name, timeout=45) as response:
+                with dest.open('wb') as output:
+                    shutil.copyfileobj(response, output)
+            return
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 2:
+                raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
 def restore():
     for name in ('snapshot.json', 'snapshot.json.sig'):
-        urllib.request.urlretrieve(base + '/' + name, site / name)
+        download(name, site / name)
     run('gpg', '--verify', site / 'snapshot.json.sig', site / 'snapshot.json')
     state = json.loads((site / 'snapshot.json').read_text())
     for name, sha in state['files'].items():
         dest = site / name
         require(dest.resolve().is_relative_to(site), 'Unsafe path')
         dest.parent.mkdir(exist_ok=True, parents=True)
-        urllib.request.urlretrieve(base + '/' + name, dest)
+        download(name, dest)
         require(digest(dest) == sha, 'Previous snapshot damaged')
     return state['active']
 

@@ -13,4 +13,10 @@ On an Arch host using rootless Podman, resolved the live Orbits tag and built th
 
 The first dedicated signing subkey signed a local snapshot of the hosted staging artifacts. GnuPG verified the snapshot inventory. Each native package manager installed Orbits from this snapshot mounted read-only via file URLs inside a fresh official container. Arch required signatures on packages and databases and reported 106 files with zero missing. Both APT suites used Signed-By with the public certificate. Fedora 45 accepted the signed RPM with gpgcheck and repo_gpgcheck enabled. All four installations provided an executable /usr/bin/orbits.
 
-Still untested: devtools chroot path, signed upgrades, cross-run recovery from a live snapshot, signed Pages deployment and R2/Worker service. Before public use complete the protected rollout in operations.md.
+## Live deployment
+
+The [first signed release](https://github.com/niruxx/repository/actions/runs/51231242055) deployed through the protected signing and Pages environments. The live manifest signature and all 38 file digests matched the deployment artifact. Fresh Arch, Debian 13, Ubuntu 26.04 and Fedora 45 containers installed Orbits from the public HTTPS feeds with signature verification enabled. APT used a world-readable certificate in /etc/apt/keyrings. Arch reported 106 files and zero missing.
+
+Restoring the public snapshot with the pinned certificate succeeded and all four duplicate releases were skipped. A connection reset during the first attempt led to bounded retries for transient download failures.
+
+Still untested: devtools chroot path, signed version upgrades and live R2/Worker hosting.
