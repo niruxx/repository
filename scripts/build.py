@@ -35,7 +35,11 @@ def prepare(work, name, target):
     repo, commit = app['repo'], app['commit']
     url = f'https://codeload.github.com/{repo}/tar.gz/{commit}'
     archive = work / 'source.tar.gz'
-    urllib.request.urlretrieve(url, archive)
+    if app.get('local_keyring'):
+        archive = work / 'nightowls.pub'
+        shutil.copyfile('keys/nightowls.asc', archive)
+    else:
+        urllib.request.urlretrieve(url, archive)
     if hashlib.sha256(archive.read_bytes()).hexdigest() != app['sha256']:
         raise ValueError('Source digest differs from reviewed manifest')
     family = 'debian' if target == 'ubuntu' else target
