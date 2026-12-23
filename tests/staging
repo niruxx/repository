@@ -17,3 +17,9 @@ for kind in ['db','files']:
         with tarfile.open(db) as archive:
             assert any(n.endswith('/desc') for n in archive.getnames())
 PY
+if [[ -d .work/site/arch/x86_64 ]]; then
+    "${ENGINE:-podman}" run --rm --network=none \
+        -v "$PWD/scripts:/check/scripts:ro" -v "$PWD/tests:/check/tests:ro" \
+        -v "$PWD/manifests:/check/manifests:ro" -v "$PWD/.work/site/arch/x86_64:/packages:ro" \
+        -w /check nxpkg-metadata python3 tests/arch_refresh.py /packages
+fi

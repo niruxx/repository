@@ -63,14 +63,18 @@ def inspect(path, target, app, expected):
 
 
 def arch(root, packages, sign):
+    # repo-add links short signature names to any surviving archive signatures.
+    # Remove only generated metadata in the staging tree, never package signatures.
     for kind in ('db', 'files'):
-        for suffix in ('', '.tar.gz'):
+        for suffix in ('', '.tar.gz', '.sig', '.tar.gz.sig'):
             (root / ('niruxx.' + kind + suffix)).unlink(missing_ok=True)
     run('repo-add', 'niruxx.db.tar.gz', *(p.name for p in packages), cwd=root)
     for kind in ('db', 'files'):
         alias = root / ('niruxx.' + kind)
         real = root / (alias.name + '.tar.gz')
         alias.unlink(missing_ok=True)
+        alias_sig = root / (alias.name + '.sig')
+        alias_sig.unlink(missing_ok=True)
         shutil.copyfile(real, alias)
         with tarfile.open(real) as db:
             entries = [db.extractfile(m).read().decode() for m in db if m.name.endswith('/desc')]
@@ -80,7 +84,7 @@ def arch(root, packages, sign):
                     'Arch index mismatch')
         if sign:
             sign(real)
-            shutil.copyfile(str(real) + '.sig', str(alias) + '.sig')
+            shutil.copyfile(str(real) + '.sig', alias_sig)
 
 
 def apt(root, suite, packages, sign):
