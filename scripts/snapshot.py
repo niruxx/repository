@@ -1,0 +1,144 @@
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
+
+from build import catalog
+from metadata import arch, apt, fedora, identity, inspect, digest, require, run
+from plan import version
+
+site = Path('.work/site').resolve()
+public = Path('keys/niruxx.asc')
+fingerprint = os.getenv('FINGERPRINT', '')
+base = (os.getenv('BASE_URL') or 'https://niruxx.github.io/repository').rstrip('/')
+
+
+def sign(path, suffix='.sig'):
+    dest = path.parent / 'InRelease' if suffix == 'inline' else Path(str(path) + suffix)
+    mode = ['--clearsign'] if suffix == 'inline' else ['--detach-sign']
+    armor = ['--armor'] if suffix == '.asc' else []
+    run('gpg', '--batch', '--yes', '-u', fingerprint, '-o', dest, *armor, *mode, path)
+    if suffix == 'inline':
+        run('gpg', '--verify', dest)
+    else:
+        run('gpg', '--verify', dest, path)
+
+
+def restore():
+    for name in ('snapshot.json', 'snapshot.json.sig'):
+        urllib.request.urlretrieve(base + '/' + name, site / name)
+    run('gpg', '--verify', site / 'snapshot.json.sig', site / 'snapshot.json')
+    state = json.loads((site / 'snapshot.json').read_text())
+    for name, sha in state['files'].items():
+        dest = site / name
+        require(dest.resolve().is_relative_to(site), 'Unsafe path')
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        urllib.request.urlretrieve(base + '/' + name, dest)
+        require(digest(dest) == sha, 'Previous snapshot damaged')
+    return state['active']
+
+
+def advance(previous, item):
+    if not previous:
+        return True
+    def order(row):
+        return version(row['version']), row['revision']
+    require(order(item) >= order(previous), 'Refusing downgrade')
+    if order(item) == order(previous):
+        require(item == previous, 'Changed source requires a revision bump')
+        return False
+    return True
+
+
+def assemble(rows, active, signer=None):
+    changed = set()
+    for row in rows:
+        app, target = row['app'], row['target']
+        cfg = catalog['apps'][app]
+        item = dict(version=cfg['version'], revision=cfg['revision'][target], commit=cfg['commit'])
+        current = active.setdefault(target, {})
+        if not advance(current.get(app), item):
+            print('Already published:', app, target)
+            continue
+        rel, expected = identity(app, target, item['version'], item['revision'])
+        dest = site / rel
+        require(not dest.exists(), 'Immutable path collision')
+        src = Path('.work/build', app, target, dest.name)
+        require(src.is_file() and not src.is_symlink(), 'Missing package: ' + dest.name)
+        inspect(src, target, app, expected)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+        if signer and target == 'arch':
+            signer(dest)
+        if signer and target == 'fedora':
+            run('rpmsign', '--define', '_gpg_name ' + fingerprint,
+                '--define', '__gpg /usr/bin/gpg', '--addsign', dest)
+            report = run('rpmkeys', '-Kv', dest)
+            require(re.search(r'Signature.*: OK', report), 'Missing RPM signature')
+        current[app] = item
+        changed.add(target)
+    for target in sorted(changed):
+        files = []
+        for app, item in active[target].items():
+            path, _ = identity(app, target, item['version'], item['revision'])
+            files.append(site / path)
+        if target in ('debian', 'ubuntu'):
+            apt(site / target, catalog['targets'][target][1], files, signer)
+        else:
+            (arch if target == 'arch' else fedora)(files[0].parent, files, signer)
+    return changed
+
+
+def main(production):
+    site.mkdir(parents=True)
+    active = {}
+    signer = None
+    if production:
+        require(re.fullmatch('[A-F0-9]{40}', fingerprint), 'Set primary fingerprint')
+        require(re.fullmatch(r'https://[A-Za-z0-9./-]+', base), 'Invalid base URL')
+        run('gpg', '--batch', '--import', public)
+        keys = run('gpg', '--with-colons', '--list-keys')
+        require(keys.count('pub:') == 1 and keys.split('fpr:::::::::')[1].split(':')[0] == fingerprint,
+                'Unexpected trust anchor')
+        run('rpmkeys', '--import', public.resolve())
+        if os.getenv('BOOTSTRAP') == 'yes':
+            try:
+                urllib.request.urlopen(base + '/snapshot.json', timeout=20)
+            except urllib.error.HTTPError as err:
+                require(err.code == 404, 'Cannot confirm empty repository')
+            else:
+                raise ValueError('Repository already exists')
+        else:
+            active = restore()
+        subprocess.run(['gpg', '--batch', '--import'], input=sys.stdin.buffer.read(), check=True)
+        signer = sign
+        (site / 'keys').mkdir(exist_ok=True)
+        shutil.copyfile(public, site / 'keys/niruxx.asc')
+    rows = json.loads(os.environ['MATRIX'])['include'] if 'MATRIX' in os.environ else [
+        dict(app=a, target=t) for a, cfg in catalog['apps'].items() for t in cfg['revision']]
+    if not assemble(rows, active, signer):
+        print('No changes')
+        return
+    from landing import render
+    (site / 'index.html').write_text(render(active, base, fingerprint if production else 'UNSIGNED STAGING'))
+    files = {}
+    for path in site.rglob('*'):
+        require(not path.is_symlink(), 'Unmaterialized link')
+        if path.is_file() and path.name not in ('snapshot.json', 'snapshot.json.sig'):
+            files[str(path.relative_to(site))] = digest(path)
+    manifest = site / 'snapshot.json'
+    manifest.write_text(json.dumps(dict(active=active, files=files), sort_keys=True, indent=2))
+    if signer:
+        signer(manifest)
+        require(sum(p.stat().st_size for p in site.rglob('*')) < 990000000 or
+                os.getenv('BACKEND') == 'r2', 'Pages size budget exceeded')
+        (site.parent / 'ready').touch()
+
+
+if __name__ == '__main__':
+    require(sys.argv[1:] in (['stage'], ['production']), 'Choose stage or production')
+    main(sys.argv[1] == 'production')

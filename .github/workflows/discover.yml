@@ -1,0 +1,25 @@
+name: Discover
+on:
+  workflow_call:
+    outputs:
+      matrix:
+        value: ${{ jobs.resolve.outputs.matrix }}
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - id: resolve
+        env:
+          APP: ${{ github.event.inputs.app || github.event.client_payload.app }}
+          TARGET: ${{ github.event.inputs.target || github.event.client_payload.target }}
+          TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/plan.py >> "$GITHUB_OUTPUT"

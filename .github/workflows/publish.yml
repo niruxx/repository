@@ -1,0 +1,33 @@
+name: Publish signed snapshot
+on: workflow_call
+permissions: {}
+jobs:
+  pages:
+    if: github.ref == 'refs/heads/main' && vars.BACKEND == 'pages'
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  r2:
+    if: github.ref == 'refs/heads/main' && vars.BACKEND == 'r2'
+    environment: r2
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: github-pages
+      - run: mkdir site && tar -xf artifact.tar -C site
+      - run: scripts/r2 site
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT: ${{ vars.R2_ACCOUNT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}

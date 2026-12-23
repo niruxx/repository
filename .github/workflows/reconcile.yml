@@ -1,0 +1,56 @@
+name: Reconcile
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  repository_dispatch:
+    types: [upstream-release]
+  workflow_dispatch:
+    inputs:
+      app:
+        type: string
+      target:
+        type: string
+      tag:
+        type: string
+      publish:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: packages-production
+  cancel-in-progress: false
+jobs:
+  discover:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/discover.yml
+  build:
+    needs: discover
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml
+    with:
+      matrix: ${{ needs.discover.outputs.matrix }}
+  test:
+    needs: [discover, build]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/assemble.yml
+    with:
+      matrix: ${{ needs.discover.outputs.matrix }}
+  sign:
+    needs: [discover, test]
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION == 'enabled' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/assemble.yml
+    with:
+      matrix: ${{ needs.discover.outputs.matrix }}
+      production: true
+  publish:
+    needs: sign
+    if: needs.sign.outputs.ready == 'yes'
+    uses: ./.github/workflows/publish.yml

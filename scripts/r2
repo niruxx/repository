@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+site=${1:?site directory}
+test -s "$site/snapshot.json.sig"
+id=$(sha256sum "$site/snapshot.json" | cut -d' ' -f1)
+export AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+endpoint="https://${R2_ACCOUNT:?}.r2.cloudflarestorage.com"
+bucket="s3://${R2_BUCKET:?}"
+aws --endpoint-url "$endpoint" s3 cp "$site/" "$bucket/snapshots/$id/" --recursive --only-show-errors
+printf '%s' "$id" | aws --endpoint-url "$endpoint" s3 cp - "$bucket/current" --cache-control no-store

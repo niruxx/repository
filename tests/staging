@@ -1,0 +1,19 @@
+#!/bin/bash
+# Run after scripts/assemble stage. No credentials, no network.
+set -euo pipefail
+python3 - <<'PY'
+import hashlib, json, tarfile
+from pathlib import Path
+root = Path('.work/site')
+manifest = json.loads((root/'snapshot.json').read_text())
+assert not Path('.work/ready').exists()
+assert not any(p.is_symlink() for p in root.rglob('*'))
+for path, digest in manifest['files'].items():
+    assert hashlib.sha256((root/path).read_bytes()).hexdigest() == digest
+for kind in ['db','files']:
+    db = root/'arch/x86_64'/('niruxx.' + kind)
+    if 'arch' in manifest['active']:
+        assert db.read_bytes() == Path(str(db)+'.tar.gz').read_bytes()
+        with tarfile.open(db) as archive:
+            assert any(n.endswith('/desc') for n in archive.getnames())
+PY

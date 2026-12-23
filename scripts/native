@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd /work
+mkdir output
+case "$1" in
+  arch)
+    makepkg --noconfirm
+    cp *.pkg.tar.zst output/
+    pacman -Qip output/*.zst
+    ;;
+  debian|ubuntu)
+    mkdir src
+    tar xzf source.tar.gz --strip-components=1 -C src
+    cp -r debian src/
+    (cd src && dpkg-buildpackage -us -uc -b)
+    cp *.deb output/
+    dpkg-deb -I output/*.deb
+    ;;
+  fedora)
+    rpmbuild --define "_topdir /work/rpm" --define "_sourcedir /work" -bb *.spec
+    cp rpm/RPMS/noarch/*.rpm output/
+    rpm -qip output/*.rpm
+    ;;
+  *) exit 2;;
+esac

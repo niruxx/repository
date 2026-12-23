@@ -1,0 +1,17 @@
+{
+  "targets": {
+    "arch": ["archlinux:latest", "x86_64"],
+    "debian": ["debian:trixie", "trixie"],
+    "ubuntu": ["ubuntu:26.04", "resolute"],
+    "fedora": ["fedora:45", "45"]
+  },
+  "apps": {
+    "orbits": {
+      "repo": "niruxx/Orbits",
+      "version": "0.3.0",
+      "commit": "c7a38f88e085e382f3fd8774c51c805990cf738d",
+      "sha256": "a4b56baff698fc953c088010042a2e87e7b90b4a07c2eaa3245a4305a2827b9f",
+      "revision": {"arch": 3, "debian": 2, "ubuntu": 2, "fedora": 2}
+    }
+  }
+}

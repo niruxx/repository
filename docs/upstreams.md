@@ -1,0 +1,11 @@
+# Upstream review, 22 December 2026 (Chicago)
+
+Inspected public GitHub repository metadata, release lists, tags and source files using the authenticated host CLI and public GitHub downloads. Default branches may change.
+
+* [Orbits](https://github.com/niruxx/Orbits/tree/c7a38f88e085e382f3fd8774c51c805990cf738d) has a plain 0.3.0 release, GPL text and GPL-3.0-or-later Meson declaration. Python, gettext, GTK4, PyGObject, libadwaita, Pillow, FontTools, dconf and polkit are available through the selected distributions. Meson installs launchers, a privileged helper, policy, search provider, translations and desktop resources. Review the helper and removal scripts on upgrades. Reused the control, rules, prerm, copyright, install hook and parts of the PKGBUILD and spec. Replaced local checkout assumptions and a mismatched v-prefixed RPM source URL. Arch revision 3 supersedes upstream 2. DEB and RPM revision 2 supersede upstream 1.
+* [Flamenco](https://github.com/niruxx/Flamenco) uses a Makefile to copy QML, scripts, configuration and assets. Quickshell, Python, Qt multimedia, Niri or Hyprland and optional integrations need distro coverage. RC1-28 and 0.62.0-13 need a version policy. The Arch recipe identifies separate font and icon licenses and marks the main license unknown.
+* [Flyleaf](https://github.com/niruxx/Flyleaf) has npm metadata 2.8.0, Node >=22.13, Express, a Git-pinned reader dependency, binary tools and optional sharp. package.json declares MIT. No root LICENSE or published GitHub release was visible. Review bundled dependencies, service account and persistent library storage.
+* [Outpost](https://github.com/niruxx/Outpost) uses npm server/web workspaces, server Node >=22.5 and native node-pty. Root version 1.0.1. No release or clear root license found. Needs native dependency, service privilege and state-path review.
+* [Channex](https://github.com/niruxx/Channex) uses Cargo.lock, Rust 2024 with minimum 1.85, GTK >=4.18 and libadwaita >=1.8. Its Arch build also requires blueprint-compiler and CMake. Release tags include 0.2.0 and 0.1.2-1. The Arch recipe reports LicenseRef-unknown. Clarify redistribution before enabling it.
+
+Only Orbits is enabled. Missing license evidence is unresolved, not a grant of redistribution rights.

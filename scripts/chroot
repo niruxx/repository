@@ -1,0 +1,18 @@
+#!/bin/bash
+# Arch devtools alternative using a dedicated clean chroot.
+set -euo pipefail
+root=${1:?absolute chroot directory}
+app=${2:-orbits}
+[[ $root == /* ]]
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+PYTHONPATH=scripts python3 -c 'import build, sys; build.prepare(build.Path(sys.argv[1]), sys.argv[2], "arch")' "$work" "$app"
+if [[ ! -d $root/root ]]; then
+  mkdir -p "$root"
+  mkarchroot "$root/root" base-devel
+fi
+out="$PWD/.work/build/$app/arch"
+mkdir -p "$out"
+cd "$work"
+makechrootpkg -c -u -r "$root"
+cp -n ./*.pkg.tar.zst "$out/"

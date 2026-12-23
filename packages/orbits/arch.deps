@@ -1,0 +1,1 @@
+pacman -Syu --noconfirm --needed base-devel meson gettext python-gobject gtk4 libadwaita python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas

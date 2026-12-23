@@ -1,0 +1,10 @@
+# Local validation
+
+On an Arch host using rootless Podman, resolved the live Orbits tag and built the four packages from the reviewed commit in separate official images. The normal build command runs the upstream Meson test target through the native build system. The inspected Arch test log reported 136 tests with 11 skipped. The full interactive desktop and privileged GDM behavior were not exercised.
+
+* Arch 0.3.0-3 installed in a disposable Arch image using pacman -U. pacman -Qk reported 106 files and zero missing. repo-add ran on both Arch and the Debian metadata runner. The staged database and file-list aliases are regular files identical to the compressed originals.
+* Debian 0.3.0-2+trixie1 and Ubuntu 0.3.0-2+resolute1 installed with dpkg -i. dpkg -V passed after explicitly including package docs and the Spanish translation excluded by Ubuntu's minimized image. Separate reprepro indexes passed checksum validation.
+* Fedora 0.3.0-2.fc45 built and passed package listing and createrepo_c checks. Fedora 45 refused the unsigned install. Verification remained enabled.
+* Unit tests cover allowlists, tag movement, revision order, duplicates, missing inputs, trust settings, Action pins and simulated R2 failure ordering. A truncated Arch file failed assembly. A production invocation without a fingerprint failed closed. Staging produced no deploy marker.
+
+Still untested: devtools chroot path, hosted Docker Actions, real GPG operations, signed repository installs/upgrades, cross-run recovery from a live snapshot, Pages deployment and R2/Worker service. No key or credentials were provisioned. Before public use complete the protected rollout in operations.md.

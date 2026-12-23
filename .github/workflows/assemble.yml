@@ -1,0 +1,57 @@
+name: Validate metadata or sign snapshot
+on:
+  workflow_call:
+    inputs:
+      matrix:
+        type: string
+        required: true
+      production:
+        type: boolean
+        default: false
+    outputs:
+      ready:
+        value: ${{ jobs.snapshot.outputs.ready }}
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.production && 'signing' || 'testing' }}
+    outputs:
+      ready: ${{ steps.sign.outputs.ready }}
+    env:
+      ENGINE: docker
+      MATRIX: ${{ inputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: pkg-*
+          path: incoming
+      - run: python3 scripts/collect.py
+      - if: ${{ !inputs.production }}
+        run: scripts/assemble stage < /dev/null && tests/staging
+      - id: sign
+        if: inputs.production && github.ref == 'refs/heads/main'
+        env:
+          SIGNING_SUBKEY: ${{ secrets.SIGNING_SUBKEY }}
+          FINGERPRINT: ${{ vars.FINGERPRINT }}
+          BOOTSTRAP: ${{ vars.BOOTSTRAP }}
+          BASE_URL: ${{ vars.BASE_URL }}
+          BACKEND: ${{ vars.BACKEND }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$SIGNING_SUBKEY" | env -u SIGNING_SUBKEY scripts/assemble production
+          if test -f .work/ready; then
+            tar -C .work/site -cf artifact.tar .
+            echo 'ready=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.sign.outputs.ready == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-pages
+          path: artifact.tar
+          retention-days: 2
+          if-no-files-found: error

@@ -1,0 +1,34 @@
+# Maintainer: niruxx
+pkgname=orbits
+pkgver=@VERSION@
+pkgrel=@REV@
+pkgdesc="GTK4 manager for wallpapers, fonts, themes, app colors, desktop Looks and the GDM login screen"
+arch=('any')
+url="https://github.com/niruxx/Orbits"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'glib2' 'gdk-pixbuf2' 'pango'
+         'python-pillow' 'python-fonttools' 'fontconfig' 'polkit' 'dconf' 'gsettings-desktop-schemas')
+optdepends=('xdg-desktop-portal: desktop screenshots for saved Looks'
+            'bubblewrap: isolated Plymouth X11 previews'
+            'gtk3: Plymouth X11 renderer runtime'
+            'python-pillow-heif: HEIC and multi-frame dynamic wallpaper import'
+            'gdm: login screen customization'
+            'gnome-shell: login and lock screen theming'
+            'gnome-shell-extensions: User Themes extension for Shell themes'
+            'plymouth: boot splash themes'
+            'xfconf: XFCE appearance support')
+makedepends=(meson gettext)
+install=orbits.install
+source=(source.tar.gz)
+sha256sums=('@HASH@')
+
+build() {
+  meson setup build @ROOT@ --prefix=/usr
+  meson compile -C build
+}
+check() {
+  meson test -C build --print-errorlogs
+}
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+}
