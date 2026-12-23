@@ -1,0 +1,26 @@
+pkgname=nightowls-keyring
+pkgver=@VERSION@
+pkgrel=@REV@
+pkgdesc="NightOwls public signing keys for Pacman"
+arch=(any)
+url="https://niruxx.github.io/repository/"
+license=('GPL-3.0-or-later')
+depends=(pacman gnupg)
+install=nightowls-keyring.install
+source=(nightowls.asc nightowls-trusted nightowls-revoked)
+sha256sums=('@HASH@' '484ab3d88e685b184caf75e667bf33977d8bd13340bdcc05cb853dec6adafaf3' 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+
+build() {
+    gpg --batch --dearmor --output nightowls.gpg nightowls.asc
+}
+
+check() {
+    local keys
+    keys=$(gpg --batch --with-colons --show-keys nightowls.gpg |
+        awk -F: '$1=="pub"{primary=1} primary && $1=="fpr"{print $10;primary=0}')
+    [[ -n "$keys" && "$keys" == "$(cut -d: -f1 nightowls-trusted)" ]]
+}
+
+package() {
+    install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings" nightowls.gpg nightowls-trusted nightowls-revoked
+}

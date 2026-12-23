@@ -1,0 +1,1 @@
+pacman -Syu --needed --noconfirm base-devel gnupg
