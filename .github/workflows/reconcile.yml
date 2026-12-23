@@ -46,10 +46,47 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.PRODUCTION == 'enabled' && (github.event_name != 'workflow_dispatch' || inputs.publish)
     permissions:
       contents: read
-    uses: ./.github/workflows/assemble.yml
-    with:
-      matrix: ${{ needs.discover.outputs.matrix }}
-      production: true
+    runs-on: ubuntu-24.04
+    environment: signing
+    outputs:
+      ready: ${{ steps.sign.outputs.ready }}
+    env:
+      ENGINE: docker
+      MATRIX: ${{ needs.discover.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: pkg-*
+          path: incoming
+      - run: python3 scripts/collect.py
+      - id: sign
+        env:
+          SIGNING_SUBKEY: ${{ secrets.SIGNING_SUBKEY }}
+          FINGERPRINT: ${{ vars.FINGERPRINT }}
+          BOOTSTRAP: ${{ vars.BOOTSTRAP }}
+          BASE_URL: ${{ vars.BASE_URL }}
+          BACKEND: ${{ vars.BACKEND }}
+        run: |
+          set -euo pipefail
+          if [[ "$SIGNING_SUBKEY" != "-----BEGIN PGP PRIVATE KEY BLOCK-----"* ]]; then
+            echo '::error::Missing or malformed signing environment secret'
+            exit 1
+          fi
+          printf '%s\n' "$SIGNING_SUBKEY" | env -u SIGNING_SUBKEY scripts/assemble production
+          if test -f .work/ready; then
+            tar -C .work/site -cf artifact.tar .
+            echo 'ready=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.sign.outputs.ready == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-pages
+          path: artifact.tar
+          retention-days: 2
+          if-no-files-found: error
   publish:
     needs: sign
     if: needs.sign.outputs.ready == 'yes'

@@ -9,4 +9,8 @@ On an Arch host using rootless Podman, resolved the live Orbits tag and built th
 
 [Hosted staging](https://github.com/niruxx/repository/actions/runs/51225462825) passed discovery, all four Docker builds and combined metadata checks. [Initial Pages deployment](https://github.com/niruxx/repository/actions/runs/51225595294) served only a status page. The one-time workflow was retired to protect future snapshots.
 
-Still untested: devtools chroot path, real GPG operations, signed repository installs/upgrades, cross-run recovery from a live snapshot, signed Pages deployment and R2/Worker service. Before public use complete the protected rollout in operations.md.
+## Signed installation checks
+
+The first dedicated signing subkey signed a local snapshot of the hosted staging artifacts. GnuPG verified the snapshot inventory. Each native package manager installed Orbits from this snapshot mounted read-only via file URLs inside a fresh official container. Arch required signatures on packages and databases and reported 106 files with zero missing. Both APT suites used Signed-By with the public certificate. Fedora 45 accepted the signed RPM with gpgcheck and repo_gpgcheck enabled. All four installations provided an executable /usr/bin/orbits.
+
+Still untested: devtools chroot path, signed upgrades, cross-run recovery from a live snapshot, signed Pages deployment and R2/Worker service. Before public use complete the protected rollout in operations.md.

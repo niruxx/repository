@@ -6,12 +6,15 @@ mode=${1:?stage or production}
 [[ ! -e .work/site && ! -e .work/ready ]]
 [[ ! -e .work-result ]]
 image=nxpkg-metadata
-"$engine" build -t "$image" -f scripts/metadata.Dockerfile scripts
-cid=$("$engine" create -i -e MATRIX -e BASE_URL -e BOOTSTRAP -e BACKEND -e FINGERPRINT \
-    "$image" bash -ec 'mkdir .work; cp -r /tmp/build .work/; python3 scripts/snapshot.py "$1"' bash "$mode")
-trap '"$engine" rm -f "$cid" >/dev/null' EXIT
-for dir in scripts keys manifests; do "$engine" cp "$dir" "$cid:/home/publisher/"; done
-"$engine" cp .work/build "$cid:/tmp/build"
+# Reserve stdin for the signer, including when Docker uses BuildKit.
+{
+  "$engine" build -t "$image" -f scripts/metadata.Dockerfile scripts
+  cid=$("$engine" create -i -e MATRIX -e BASE_URL -e BOOTSTRAP -e BACKEND -e FINGERPRINT \
+      "$image" bash -ec 'mkdir .work; cp -r /tmp/build .work/; python3 scripts/snapshot.py "$1"' bash "$mode")
+  trap '"$engine" rm -f "$cid" >/dev/null' EXIT
+  for dir in scripts keys manifests; do "$engine" cp "$dir" "$cid:/home/publisher/"; done
+  "$engine" cp .work/build "$cid:/tmp/build"
+} </dev/null
 "$engine" start -ai "$cid"
 [[ $("$engine" inspect -f '{{.State.ExitCode}}' "$cid") == 0 ]]
 "$engine" cp "$cid:/home/publisher/.work/." .work-result
