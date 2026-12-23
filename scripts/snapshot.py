@@ -14,7 +14,7 @@ from metadata import arch, apt, fedora, identity, inspect, digest, require, run
 from plan import version
 
 site = Path('.work/site').resolve()
-public = Path('keys/niruxx.asc')
+public = Path('keys/nightowls.asc')
 fingerprint = os.getenv('FINGERPRINT', '')
 base = (os.getenv('BASE_URL') or 'https://niruxx.github.io/repository').rstrip('/')
 
@@ -137,7 +137,8 @@ def main(production):
         subprocess.run(['gpg', '--batch', '--import'], input=sys.stdin.buffer.read(), check=True)
         signer = sign
         (site / 'keys').mkdir(exist_ok=True)
-        shutil.copyfile(public, site / 'keys/niruxx.asc')
+        for name in ('nightowls.asc', 'niruxx.asc'):
+            shutil.copyfile(public, site / 'keys' / name)
     rows = json.loads(os.environ['MATRIX'])['include'] if 'MATRIX' in os.environ else [
         dict(app=a, target=t) for a, cfg in catalog['apps'].items() for t in cfg['revision']]
     changed = assemble(rows, active, signer)

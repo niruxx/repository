@@ -83,6 +83,16 @@
         "fedora": 1
       },
       "machine_code": true
+    },
+    "nightowls-keyring": {
+      "repo": "niruxx/repository",
+      "version": "1.0.0",
+      "commit": "4d1fffbe1f29cb4627e4a72236ce91ed5b945b4e",
+      "sha256": "a0f13350bcf83187773b2727db846b51fe6c79aa532057f2f1b7f87fe2b3fd75",
+      "revision": {
+        "arch": 1
+      },
+      "local_keyring": true
     }
   }
 }

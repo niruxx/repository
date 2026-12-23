@@ -89,3 +89,7 @@ small{font-size:11px}article p{font-size:15px}
 .list button{flex:1;flex-direction:column;padding:9px 2px;gap:3px;font-size:clamp(10px,2.7vw,13px);border-radius:14px}
 .full{display:none}.short{display:block}.list .badge{width:32px;height:32px}
 }
+
+.nightowls-keyring{--ink:#ecd1ff}
+.brand .icon{width:26px;height:26px}
+@media(max-width:580px){.list:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}}

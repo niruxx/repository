@@ -49,6 +49,20 @@ def inspect(path, target, app, expected):
         require(digest(path) == asset['sha256'], 'Upstream artifact hash mismatch')
     if target == 'arch':
         run('zstd', '-qt', path)
+        if app == 'nightowls-keyring':
+            keydir = 'usr/share/pacman/keyrings/'
+            recipe = Path('packages/nightowls-keyring/arch')
+            cert = Path('keys/nightowls.asc').read_bytes()
+            expected_files = {
+                keydir + 'nightowls.gpg': subprocess.check_output(['gpg', '--batch', '--dearmor'], input=cert),
+                '.INSTALL': (recipe / 'nightowls-keyring.install').read_bytes(),
+            }
+            for suffix in ('trusted', 'revoked'):
+                name = 'nightowls-' + suffix
+                expected_files[keydir + name] = (recipe / name).read_bytes()
+            for name, data in expected_files.items():
+                actual = subprocess.check_output(['bsdtar', '-xOf', path, name])
+                require(actual == data, 'Unexpected keyring content: ' + name)
         fields = run('bsdtar', '-xOf', path, '.PKGINFO').splitlines()
         require(f'pkgname = {app}' in fields and f'pkgver = {expected}' in fields
                 and f'arch = {arch}' in fields, 'Arch identity mismatch')
@@ -67,10 +81,10 @@ def arch(root, packages, sign):
     # Remove only generated metadata in the staging tree, never package signatures.
     for kind in ('db', 'files'):
         for suffix in ('', '.tar.gz', '.sig', '.tar.gz.sig'):
-            (root / ('niruxx.' + kind + suffix)).unlink(missing_ok=True)
-    run('repo-add', 'niruxx.db.tar.gz', *(p.name for p in packages), cwd=root)
+            (root / ('nightowls.' + kind + suffix)).unlink(missing_ok=True)
+    run('repo-add', 'nightowls.db.tar.gz', *(p.name for p in packages), cwd=root)
     for kind in ('db', 'files'):
-        alias = root / ('niruxx.' + kind)
+        alias = root / ('nightowls.' + kind)
         real = root / (alias.name + '.tar.gz')
         alias.unlink(missing_ok=True)
         alias_sig = root / (alias.name + '.sig')
@@ -85,6 +99,12 @@ def arch(root, packages, sign):
         if sign:
             sign(real)
             shutil.copyfile(str(real) + '.sig', alias_sig)
+        # Existing [niruxx] clients request the old filenames, including detached signatures.
+        for suffix in ('', '.tar.gz', '.sig', '.tar.gz.sig'):
+            old = root / ('niruxx.' + kind + suffix)
+            old.unlink(missing_ok=True)
+            if sign or not suffix.endswith('.sig'):
+                shutil.copyfile(root / (alias.name + suffix), old)
 
 
 def apt(root, suite, packages, sign):

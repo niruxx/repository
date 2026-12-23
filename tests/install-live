@@ -11,24 +11,26 @@ case "$target" in
   ubuntu) image=ubuntu:26.04;;
   *) exit 2;;
 esac
-"$engine" run --rm -i -v "$PWD/keys/niruxx.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
+"$engine" run --rm -i -v "$PWD/keys/nightowls.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
 set -eu
 base=https://niruxx.github.io/repository
 apps=(orbits flamenco-shell flamenco-greeter biri channex)
 case "$1" in
 arch)
+    apps+=(nightowls-keyring)
     pacman-key --init
     pacman-key --populate archlinux
     pacman-key --add /key.asc
     pacman-key --lsign-key 4A552EE585C2C7F2EFA9F8AA152892B8243386BA
-    printf '\n[niruxx]\nSigLevel = Required DatabaseRequired\nServer = %s/arch/$arch\n' "$base" >> /etc/pacman.conf
-    pacman -Syu --noconfirm "${apps[@]/#/niruxx/}"
+    printf '\n[nightowls]\nSigLevel = Required DatabaseRequired\nServer = %s/arch/$arch\n' "$base" >> /etc/pacman.conf
+    pacman -Syu --noconfirm "${apps[@]/#/nightowls/}"
+    pacman-key --populate nightowls
     pacman -Qk "${apps[@]}"
     ;;
 fedora)
-    cat > /etc/yum.repos.d/niruxx.repo <<REPO
-[niruxx]
-name=niruxx
+    cat > /etc/yum.repos.d/nightowls.repo <<REPO
+[nightowls]
+name=NightOwls
 baseurl=$base/fedora/\$releasever/\$basearch/
 enabled=1
 gpgcheck=1
@@ -49,14 +51,14 @@ debian|ubuntu)
     fi
     apt-get update
     apt-get install -y --no-install-recommends ca-certificates
-    install -Dm644 /key.asc /etc/apt/keyrings/niruxx.asc
-    cat >/etc/apt/sources.list.d/niruxx.sources <<SOURCE
+    install -Dm644 /key.asc /etc/apt/keyrings/nightowls.asc
+    cat >/etc/apt/sources.list.d/nightowls.sources <<SOURCE
 Types: deb
 URIs: $base/$1/
 Suites: $VERSION_CODENAME
 Components: main
 Architectures: amd64
-Signed-By: /etc/apt/keyrings/niruxx.asc
+Signed-By: /etc/apt/keyrings/nightowls.asc
 SOURCE
     apt-get update --error-on=any
     apt-get install -y --no-install-recommends "${apps[@]}"

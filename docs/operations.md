@@ -16,7 +16,7 @@ Pages and the repository variables BASE_URL and BACKEND are configured. Both sig
 
 No key is supplied. On a trusted offline machine use GnuPG's interactive full key generation to create a dedicated passphrase-protected RSA 4096 certification primary. Add an expiring RSA signing subkey using the key editor. Back up the primary and revocation certificate separately offline. Record primary and subkey fingerprints with `gpg --list-secret-keys --with-subkey-fingerprint`. Keep the primary offline.
 
-Export the public certificate using `gpg --armor --export "$PRIMARY_FINGERPRINT" > keys/niruxx.asc`. Inspect with `gpg --show-keys --fingerprint keys/niruxx.asc`. Commit only this public export. Set FINGERPRINT to the full uppercase 40-character primary fingerprint. Announce it independently on a trusted channel.
+Export the public certificate using `gpg --armor --export "$PRIMARY_FINGERPRINT" > keys/nightowls.asc`. Inspect with `gpg --show-keys --fingerprint keys/nightowls.asc`. Commit only this public export. Set FINGERPRINT to the full uppercase 40-character primary fingerprint. Announce it independently on a trusted channel.
 
 Use an isolated temporary keyring to provision only the chosen signing subkey with GnuPG export-secret-subkeys and the exact subkey fingerprint followed by !. Confirm the primary appears as a stub and no other usable secrets are present. The current unattended signer requires a non-interactive subkey. Remove passphrase protection only from the isolated CI copy, keep the protected offline backup, and transfer the armored subkey directly into the signing environment secret SIGNING_SUBKEY using secure standard input to `gh secret set SIGNING_SUBKEY --env signing --repo niruxx/repository`. Never print the export, save it in the checkout or enable shell tracing. Destroy the temporary keyring. Use a dedicated external signer instead if a CI-held subkey is unacceptable.
 
@@ -24,7 +24,7 @@ Before expiry, add a replacement subkey to the same primary. Distribute the upda
 
 ## Clients
 
-Use the generated site's instructions only after publication. Download keys/niruxx.asc over HTTPS and verify the full fingerprint against the independent announcement before trusting it. The Arch stanza requires package and database signatures. APT deb822 sources scope trust with Signed-By. The Fedora repo enables both gpgcheck and repo_gpgcheck. Exact commands are generated in scripts/landing.py using the configured origin and indexed versions.
+Use the generated site's instructions only after publication. Download keys/nightowls.asc over HTTPS and verify the full fingerprint against the independent announcement before trusting it. The Arch stanza requires package and database signatures. APT deb822 sources scope trust with Signed-By. The Fedora repo enables both gpgcheck and repo_gpgcheck. Exact commands are generated in scripts/landing.py using the configured origin and indexed versions.
 
 ## Release dispatch
 
@@ -49,3 +49,9 @@ A tag must match the reviewed pin. Check the new GitHub release, resolve it usin
 Create a private bucket and a Worker using scripts/worker.mjs with the bucket binding PACKAGES. Connect a dedicated custom hostname to that Worker in Cloudflare DNS. Avoid caching mutable responses. Set r2 environment variables R2_ACCOUNT and R2_BUCKET and secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY for a bucket-scoped object read/write token. Use the AWS CLI on the hosted runner. Each publish uploads a complete immutable prefix and writes current last. Budget storage for full snapshots. Roll back only to a verified previous prefix by restoring its current pointer.
 
 For migration, pause production, verify a complete backup of the live Pages snapshot, and upload it unchanged with scripts/r2 pointing to its directory using the scoped environment. Check the new HTTPS origin against that inventory. Set BACKEND=r2 and BASE_URL to the Worker origin, bump package revisions to refresh the site, resume production and communicate the new URL. Do not bootstrap a second empty inventory.
+
+## NightOwls keyring maintenance
+
+The keyring is built from the local public certificate and reviewed Arch recipe. For a planned subkey rotation, add the new public subkey to the existing certificate while the previous signing subkey still works. Update the certificate hash, recipe commit and revision in the manifest and the bootstrap checksum in the README. Publish the keyring with the previous signing subkey and allow time for upgrades before switching. Users who miss that window must independently verify the updated key and repeat the bootstrap. Keep private keys out of the package.
+
+The NightOwls site and clients use nightowls.asc. The original certificate user ID remains unchanged. Both Arch database names and the former public key URL are served for existing clients. Never configure both repository names on one system.

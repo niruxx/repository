@@ -91,10 +91,25 @@ class Pipeline(unittest.TestCase):
                 active.setdefault(target, {})[name] = item
                 self.assertIn(name, identity(name, target, app['version'], revision)[0])
         page = render(active, 'https://example.org', 'F' * 40)
-        self.assertEqual(page.count('<article data-panel='), 16)
+        self.assertEqual(page.count('<article data-panel='), 17)
         self.assertIn('Conflicts with Niri', page)
         self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 3)
         self.assertEqual(page.count('niruxx’s fork of Biri'), 3)
         self.assertIn('trixie-backports', page)
-        self.assertIn('sudo pacman -Syu niruxx/biri', page)
+        self.assertIn('sudo pacman -Syu nightowls/biri', page)
         self.assertNotIn('@@', page)
+
+    def test_keyring(self):
+        from landing import bootstrap
+        from hashlib import sha256
+        app = 'nightowls-keyring'
+        self.assertEqual(discover(app, fetch=self.fail), [dict(app=app, target='arch')])
+        with self.assertRaises(ValueError):
+            discover(app, 'fedora', fetch=self.fail)
+        with self.assertRaises(ValueError):
+            discover(app, tag='1.0.0', fetch=self.fail)
+        key = Path('keys/nightowls.asc').read_bytes()
+        fp = Path('packages/nightowls-keyring/arch/nightowls-trusted').read_text().split(':')[0]
+        block = bootstrap('https://niruxx.github.io/repository', fp)
+        self.assertIn(sha256(key).hexdigest(), block)
+        self.assertIn(block, Path('README.md').read_text())

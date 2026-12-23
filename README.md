@@ -1,4 +1,4 @@
-# niruxx Linux packages
+# NightOwls
 
 Install native x86_64 applications and receive updates through Pacman, APT or DNF. The [package browser](https://niruxx.github.io/repository/) shows the exact published versions and setup instructions for each distribution.
 
@@ -8,7 +8,7 @@ Install native x86_64 applications and receive updates through Pacman, APT or DN
 
 | Distribution | Setup | Package index |
 | --- | --- | --- |
-| Arch Linux | [Pacman](#arch-linux) | `arch/x86_64/niruxx.db` |
+| Arch Linux | [Pacman](#arch-linux) | `arch/x86_64/nightowls.db` |
 | Debian 13 | [APT · trixie](#debian-13) | `debian/dists/trixie/InRelease` |
 | Ubuntu 26.04 | [APT · resolute](#ubuntu-2604) | `ubuntu/dists/resolute/InRelease` |
 | Fedora 45 | [DNF](#fedora-45) | `fedora/45/x86_64/repodata/repomd.xml` |
@@ -21,6 +21,7 @@ Install native x86_64 applications and receive updates through Pacman, APT or DN
 | [Flamenco Greeter](https://github.com/niruxx/Flamenco-Greeter) | `flamenco-greeter` | Preview | — |
 | [Biri](https://github.com/barrulus/biri) ([niruxx fork](https://github.com/niruxx/biri)) | `biri` | Gaming preview | — |
 | [Channex](https://github.com/niruxx/Channex) | `channex` | Stable | — |
+| NightOwls Keyring | `nightowls-keyring` | Arch only | — |
 | [Orbits](https://github.com/niruxx/Orbits) | `orbits` | Stable | Stable |
 
 The examples below use Orbits. Substitute the package name you want, or copy the individual command from the package browser.
@@ -31,56 +32,63 @@ The examples below use Orbits. Substitute the package name you want, or copy the
 
 ## Verify the public key
 
-The [public signing certificate](keys/niruxx.asc) belongs to **niruxx Linux Packages**.
+NightOwls uses the existing signing identity. Previously configured systems continue to work. Avoid adding the same repository twice. Arch users can skip the file download and use the [one-time bootstrap](#arch-linux) after independently checking the primary fingerprint.
+
+The [public signing certificate](keys/nightowls.asc) belongs to **niruxx Linux Packages**.
 
 - Primary fingerprint — `4A55 2EE5 85C2 C7F2 EFA9 F8AA 1528 92B8 2433 86BA`
 - Signing subkey — `2FAC ACBE F38D 7910 6120 207A 2E2B 31B5 5F30 5551` (expires 2027-12-23 UTC)
 
-Use a fresh directory with curl and GnuPG installed. Run this first on every distribution.
+For Debian, Ubuntu and Fedora, run this in a fresh directory with curl and GnuPG installed.
 
 ```sh
-curl -fsSLo niruxx.asc https://niruxx.github.io/repository/keys/niruxx.asc &&
-  gpg --show-keys --fingerprint niruxx.asc
+curl -fsSLo nightowls.asc https://niruxx.github.io/repository/keys/nightowls.asc &&
+  gpg --show-keys --fingerprint nightowls.asc
 ```
 
 Compare the **entire primary fingerprint** against a separate trusted announcement from niruxx. Stop if the download fails, the fingerprint differs or you cannot confirm it independently. Keep the verified file in your current directory for the next step. No GitHub login or access token is required.
 
 ## Arch Linux
 
-Import the verified certificate. Replace `FULL_PRIMARY_FINGERPRINT` with the complete fingerprint you checked above, without spaces. Local signing gives this key trust in Pacman’s keyring.
-
-```sh
-sudo pacman-key --add niruxx.asc
-sudo pacman-key --lsign-key FULL_PRIMARY_FINGERPRINT
-```
-
-Append this block once at the end of `/etc/pacman.conf`. Keep the literal `$arch`.
+Append this block once to `/etc/pacman.conf`. Keep the literal `$arch`. If you already use `[niruxx]`, rename that section to `[nightowls]` or keep your existing setup. Both names serve the same signed database.
 
 ```ini
-[niruxx]
+[nightowls]
 SigLevel = Required DatabaseRequired
 Server = https://niruxx.github.io/repository/arch/$arch
 ```
 
+**New installs** — confirm the primary fingerprint above through an independent channel before running this Bash block. It checks the certificate against the pinned SHA-256, grants Pacman trust in that specific key and installs the keyring during a full system upgrade. No manual key file is needed.
+
 ```sh
-sudo pacman -Syu niruxx/orbits
+(
+  set -eu
+  key=$(curl -fsSL https://niruxx.github.io/repository/keys/nightowls.asc)
+  printf '%s\n' "$key" | sha256sum | grep -q '^a0f13350bcf83187773b2727db846b51fe6c79aa532057f2f1b7f87fe2b3fd75 ' || {
+    echo 'Unexpected NightOwls certificate. Stopping.' >&2
+    exit 1
+  }
+  printf '%s\n' "$key" | sudo pacman-key --add -
+  sudo pacman-key --lsign-key 4A552EE585C2C7F2EFA9F8AA152892B8243386BA
+  sudo pacman -Syu --needed nightowls-keyring
+)
 ```
 
-Future updates arrive through `sudo pacman -Syu`.
+**Already trust the signing key?** Simply run `sudo pacman -Syu --needed nightowls-keyring`. After the database has synced, `sudo pacman -S nightowls-keyring` also works. Install apps with `sudo pacman -S orbits`. Future keyring updates arrive through `sudo pacman -Syu`.
 
 ## Debian 13
 
 For **trixie** only. Use the verified certificate from the first step.
 
 ```sh
-sudo install -Dm644 niruxx.asc /etc/apt/keyrings/niruxx.asc
-sudo tee /etc/apt/sources.list.d/niruxx.sources >/dev/null <<'SOURCE'
+sudo install -Dm644 nightowls.asc /etc/apt/keyrings/nightowls.asc
+sudo tee /etc/apt/sources.list.d/nightowls.sources >/dev/null <<'SOURCE'
 Types: deb
 URIs: https://niruxx.github.io/repository/debian/
 Suites: trixie
 Components: main
 Architectures: amd64
-Signed-By: /etc/apt/keyrings/niruxx.asc
+Signed-By: /etc/apt/keyrings/nightowls.asc
 SOURCE
 sudo apt update && apt-cache policy orbits
 ```
@@ -92,14 +100,14 @@ Confirm the candidate comes from the Debian URL above, then run `sudo apt instal
 For **resolute** only. Ubuntu has its own builds and index. Use only the Ubuntu source on this system.
 
 ```sh
-sudo install -Dm644 niruxx.asc /etc/apt/keyrings/niruxx.asc
-sudo tee /etc/apt/sources.list.d/niruxx.sources >/dev/null <<'SOURCE'
+sudo install -Dm644 nightowls.asc /etc/apt/keyrings/nightowls.asc
+sudo tee /etc/apt/sources.list.d/nightowls.sources >/dev/null <<'SOURCE'
 Types: deb
 URIs: https://niruxx.github.io/repository/ubuntu/
 Suites: resolute
 Components: main
 Architectures: amd64
-Signed-By: /etc/apt/keyrings/niruxx.asc
+Signed-By: /etc/apt/keyrings/nightowls.asc
 SOURCE
 sudo apt update && apt-cache policy orbits
 ```
@@ -111,15 +119,15 @@ Confirm the candidate comes from the Ubuntu URL above, then run `sudo apt instal
 Keep the quoted heredoc delimiter so DNF expands `$releasever` and `$basearch` itself.
 
 ```sh
-sudo install -Dm644 niruxx.asc /etc/pki/rpm-gpg/niruxx.asc
-sudo tee /etc/yum.repos.d/niruxx.repo >/dev/null <<'REPO'
-[niruxx]
-name=niruxx Linux packages
+sudo install -Dm644 nightowls.asc /etc/pki/rpm-gpg/nightowls.asc
+sudo tee /etc/yum.repos.d/nightowls.repo >/dev/null <<'REPO'
+[nightowls]
+name=NightOwls
 baseurl=https://niruxx.github.io/repository/fedora/$releasever/$basearch/
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/niruxx.asc
+gpgkey=file:///etc/pki/rpm-gpg/nightowls.asc
 REPO
 sudo dnf --refresh install orbits
 ```
@@ -130,7 +138,7 @@ Check the fingerprint at every import prompt. DNF may ask separately for the rep
 
 - **404 or missing index** — check the [live status](https://niruxx.github.io/repository/), release number and architecture. Disable an unavailable source until it is ready.
 - **Signature error** — stop, compare the fingerprint and check for a key rotation announcement. Keep verification enabled.
-- **Stop receiving updates** — remove the `[niruxx]` block from Pacman, `/etc/apt/sources.list.d/niruxx.sources` from APT or `/etc/yum.repos.d/niruxx.repo` from DNF. Refresh the package manager. On Arch, remove the locally trusted key with `sudo pacman-key --delete FULL_PRIMARY_FINGERPRINT` if no other source needs it. Removing a source leaves installed software in place.
+- **Stop receiving updates** — remove the `[nightowls]` block from Pacman, `/etc/apt/sources.list.d/nightowls.sources` from APT or `/etc/yum.repos.d/nightowls.repo` from DNF. Refresh the package manager. On Arch, remove the locally trusted key with `sudo pacman-key --delete FULL_PRIMARY_FINGERPRINT` if no other source needs it. Removing a source leaves installed software in place.
 
 ## Maintainers
 

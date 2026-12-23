@@ -37,6 +37,11 @@ def discover(name='', target='', tag='', fetch=api):
         if target and target not in cfg['revision'] and not name:
             continue
         version(cfg['version'])
+        if cfg.get('local_keyring'):
+            if tag or target and target != 'arch':
+                raise ValueError('The local keyring is Arch-only and has no release tag')
+            rows.append(dict(app=key, target='arch'))
+            continue
         expected = cfg.get('tag', cfg['version'])
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,80}', expected) or tag and tag != expected:
             raise ValueError('Only the reviewed tag may be requested')

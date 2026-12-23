@@ -12,7 +12,14 @@ APPS = {
     'biri': ('Biri', 'Wayland compositor', 'Biri is a fork of Niri maintained by <a href="https://github.com/barrulus/biri">barrulus</a>. This package comes from <a href="https://github.com/niruxx/biri">niruxx’s fork of Biri</a>, which adds gaming and remote play improvements.'),
     'channex': ('Channex', 'Imageboard browser', 'Browse boards, follow threads and view media in a native GTK 4 and libadwaita app.'),
     'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
+    'nightowls-keyring': ('NightOwls Keyring', 'Repository keys', 'Keeps the NightOwls public signing certificate current through Pacman. For a first install, open Set up repository to establish trust.'),
 }
+
+
+def bootstrap(base, fingerprint):
+    sha = catalog['apps']['nightowls-keyring']['sha256']
+    return (WEB / 'arch-bootstrap.sh').read_text().strip().replace(
+        '@BASE@', base).replace('@SHA256@', sha).replace('@FINGERPRINT@', fingerprint)
 
 
 def snippet(text):
@@ -22,28 +29,28 @@ def snippet(text):
 def setup(target, base, fingerprint):
     suite = catalog['targets'][target][1]
     if target == 'arch':
-        return '<p>Import and locally sign the verified key.</p>' + snippet(
-            f'sudo pacman-key --add niruxx.asc\nsudo pacman-key --lsign-key {fingerprint}'
-        ) + '<p>Append once to <code>/etc/pacman.conf</code>.</p>' + snippet(
-            f'[niruxx]\nSigLevel = Required DatabaseRequired\nServer = {base}/arch/$arch')
+        return ('<p>Append once to <code>/etc/pacman.conf</code>. If you already use the previous repository, rename its section instead of adding a second one.</p>' +
+                snippet(f'[nightowls]\nSigLevel = Required DatabaseRequired\nServer = {base}/arch/$arch') +
+                '<h3>3. Install the keyring</h3><p>Run this Bash block once. It checks the certificate checksum before locally trusting the fingerprint and installing the keyring. No saved key file is required.</p>' +
+                snippet(bootstrap(base, fingerprint)))
     if target == 'fedora':
-        return snippet('sudo install -Dm644 niruxx.asc /etc/pki/rpm-gpg/niruxx.asc') + (
-            '<p>Save as <code>/etc/yum.repos.d/niruxx.repo</code>. Check each import fingerprint.</p>'
-        ) + snippet(f"""[niruxx]
-name=niruxx Linux packages
+        return snippet('sudo install -Dm644 nightowls.asc /etc/pki/rpm-gpg/nightowls.asc') + (
+            '<p>Save as <code>/etc/yum.repos.d/nightowls.repo</code>. Check each import fingerprint.</p>'
+        ) + snippet(f"""[nightowls]
+name=NightOwls
 baseurl={base}/fedora/$releasever/$basearch/
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/niruxx.asc""")
-    return snippet('sudo install -Dm644 niruxx.asc /etc/apt/keyrings/niruxx.asc') + (
-        '<p>Save as <code>/etc/apt/sources.list.d/niruxx.sources</code>.</p>'
+gpgkey=file:///etc/pki/rpm-gpg/nightowls.asc""")
+    return snippet('sudo install -Dm644 nightowls.asc /etc/apt/keyrings/nightowls.asc') + (
+        '<p>Save as <code>/etc/apt/sources.list.d/nightowls.sources</code>.</p>'
     ) + snippet(f"""Types: deb
 URIs: {base}/{target}/
 Suites: {suite}
 Components: main
 Architectures: amd64
-Signed-By: /etc/apt/keyrings/niruxx.asc""") + snippet('sudo apt update')
+Signed-By: /etc/apt/keyrings/nightowls.asc""") + snippet('sudo apt update')
 
 
 def icon(key):
@@ -60,7 +67,7 @@ def workspace(target, apps, base, fingerprint):
         preview = '<small>Preview</small>' if item.get('preview') else ''
         badge = f'<span class="badge {name}">{icon(name)}</span>'
         active = not listing
-        short = title.removeprefix('Flamenco ')
+        short = title.removeprefix('Flamenco ').removeprefix('NightOwls ')
         listing.append(f"""<button data-app="{name}" aria-pressed="{str(active).lower()}">{badge}
             <span class="full">{title}<em>{kind}</em></span><span class="short">{short}</span><span class="arrow">›</span></button>""")
         note = ''
@@ -75,7 +82,7 @@ def workspace(target, apps, base, fingerprint):
         if target == 'fedora' and name in ('channex', 'biri'):
             note += ' RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
         packages = ('quickshell ' if name.startswith('flamenco-') and target != 'arch' else '') + name
-        cmd = {'arch': 'sudo pacman -Syu niruxx/', 'fedora': 'sudo dnf --refresh install '}.get(target, 'sudo apt install ')
+        cmd = {'arch': 'sudo pacman -Syu nightowls/', 'fedora': 'sudo dnf --refresh install '}.get(target, 'sudo apt install ')
         extra = f'<aside>{note}</aside>' if note else ''
         panels.append(f"""<article data-panel="{name}" {'' if active else 'hidden'}>
             <div class="heading">{badge}<div><h2>{title} {preview}</h2><code>{escape(native)}</code></div></div>
@@ -84,14 +91,17 @@ def workspace(target, apps, base, fingerprint):
             {snippet(cmd + packages)}
             <div class="links"><a href="{url}">Source code ↗</a><a href="{url.split('/tree/')[0]}/releases">Releases ↗</a></div>
             </article>""")
+    download = '' if target == 'arch' else snippet(
+        f'curl -fsSLo nightowls.asc {base}/keys/nightowls.asc\ngpg --show-keys --fingerprint nightowls.asc')
     return f"""<section data-target="{target}">
     <div class="list"><div class="caption">Packages <span>{len(listing)}</span></div>{''.join(listing)}</div>
     <div class="detail">{''.join(panels)}</div>
     <dialog><form method="dialog"><button aria-label="Close">×</button></form>
     <h2>Set up {DISTROS[target]}</h2>
+    <p>Existing sources keep working. Configure only one copy of the repository.</p>
     <h3>1. Verify the signing key</h3>
-    {snippet(f'curl -fsSLo niruxx.asc {base}/keys/niruxx.asc' + chr(10) + 'gpg --show-keys --fingerprint niruxx.asc')}
-    <p>Compare the complete primary fingerprint with an independent announcement from niruxx. Stop if you cannot verify it.</p>
+    {download}
+    <p>Compare the complete primary fingerprint with an independent announcement from the maintainer. The certificate still displays “niruxx Linux Packages”. Stop if you cannot verify it.</p>
     {snippet(fingerprint)}
     <h3>2. Add the repository</h3>{setup(target, base, fingerprint)}
     <p>Return to the package browser and run the install command for your selection.</p>

@@ -23,12 +23,15 @@ def check(source):
         for batch in (packages[:1], packages):
             arch(root, batch, marker)
             for kind in ('db', 'files'):
-                alias = root / ('niruxx.' + kind)
+                alias = root / ('nightowls.' + kind)
                 real = root / (alias.name + '.tar.gz')
                 for suffix in ('', '.sig'):
                     a, b = Path(str(alias) + suffix), Path(str(real) + suffix)
                     assert not a.is_symlink() and not b.is_symlink()
                     assert not a.samefile(b) and a.read_bytes() == b.read_bytes()
+                    for file in (a, b):
+                        legacy = root / file.name.replace('nightowls.', 'niruxx.')
+                        assert not legacy.is_symlink() and file.read_bytes() == legacy.read_bytes()
                 assert Path(str(alias) + '.sig').read_text() == digest(alias)
 
 
