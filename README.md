@@ -1,6 +1,6 @@
 # niruxx Linux packages
 
-Install [Orbits](https://github.com/niruxx/Orbits) and receive updates through your distribution’s package manager. The repository targets x86_64 systems.
+Install native x86_64 applications and receive updates through Pacman, APT or DNF. The [package browser](https://niruxx.github.io/repository/) shows the exact published versions and setup instructions for each distribution.
 
 **[Check live availability and package versions](https://niruxx.github.io/repository/)** · [Build results](https://github.com/niruxx/repository/actions/workflows/reconcile.yml)
 
@@ -12,6 +12,22 @@ Install [Orbits](https://github.com/niruxx/Orbits) and receive updates through y
 | Debian 13 | [APT · trixie](#debian-13) | `debian/dists/trixie/InRelease` |
 | Ubuntu 26.04 | [APT · resolute](#ubuntu-2604) | `ubuntu/dists/resolute/InRelease` |
 | Fedora 45 | [DNF](#fedora-45) | `fedora/45/x86_64/repodata/repomd.xml` |
+
+## Applications
+
+| Application | Package | Arch, Debian 13 and Fedora 45 | Ubuntu 26.04 |
+| --- | --- | --- | --- |
+| [Flamenco Shell](https://github.com/niruxx/Flamenco) | `flamenco-shell` | Preview | — |
+| [Flamenco Greeter](https://github.com/niruxx/Flamenco-Greeter) | `flamenco-greeter` | Preview | — |
+| [Biri](https://github.com/niruxx/biri) | `biri` | Gaming preview | — |
+| [Channex](https://github.com/niruxx/Channex) | `channex` | Stable | — |
+| [Orbits](https://github.com/niruxx/Orbits) | `orbits` | Stable | Stable |
+
+The examples below use Orbits. Substitute the package name you want, or copy the individual command from the package browser.
+
+- **Biri conflicts with Niri.** Review any replacement prompt before proceeding. Biri retains the niri command and configuration paths. Avoid switching compositors during an active session.
+- **Flamenco Shell and Greeter** need Quickshell and a Wayland compositor. On Debian 13 enable [official trixie-backports](https://backports.debian.org/Instructions/) first. Include `quickshell` in the APT or DNF install command. Greeter installs greetd and needs Shell. Try `flamenco-greeter preview` before changing the login service.
+- **Channex on Debian** uses GTK’s shortcut window for libadwaita 1.7 compatibility. The upstream Channex and Biri RPMs carry Fedora 43 and 44 release suffixes respectively. See the [package provenance notes](docs/upstreams.md).
 
 ## Verify the public key
 

@@ -42,7 +42,7 @@ No upstream hook has been installed. With separate approval create a GitHub App 
       -f "client_payload[tag]=$RELEASE_TAG"
 ```
 
-A tag must match the reviewed pin. Check the new GitHub release, resolve it using `gh api repos/niruxx/Orbits/commits/0.3.0 --jq .sha` with the reviewed tag, audit changes, hash the codeload tar.gz at that commit and update the catalog by PR. The daily 07:23 UTC run reconciles the latest stable release. Manual app, target and tag filters are optional.
+A tag must match the reviewed pin. Check the new GitHub release, resolve it using `gh api repos/niruxx/Orbits/commits/0.3.0 --jq .sha` with the reviewed tag, audit changes, hash the codeload tar.gz at that commit and update the catalog by PR. The daily 07:23 UTC run checks each reviewed release channel, including explicitly enabled previews. Manual app, target and tag filters are optional.
 
 ## Cloudflare R2
 

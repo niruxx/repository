@@ -1,0 +1,73 @@
+#!/bin/bash
+# Execute package installation only in disposable x86_64 containers.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+engine=${ENGINE:-podman}
+target=${1:?arch, debian, fedora or ubuntu}
+case "$target" in
+  arch) image=archlinux:latest;;
+  debian) image=debian:trixie;;
+  fedora) image=fedora:45;;
+  ubuntu) image=ubuntu:26.04;;
+  *) exit 2;;
+esac
+"$engine" run --rm -i -v "$PWD/keys/niruxx.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
+set -eu
+base=https://niruxx.github.io/repository
+apps=(orbits flamenco-shell flamenco-greeter biri channex)
+case "$1" in
+arch)
+    pacman-key --init
+    pacman-key --populate archlinux
+    pacman-key --add /key.asc
+    pacman-key --lsign-key 4A552EE585C2C7F2EFA9F8AA152892B8243386BA
+    printf '\n[niruxx]\nSigLevel = Required DatabaseRequired\nServer = %s/arch/$arch\n' "$base" >> /etc/pacman.conf
+    pacman -Syu --noconfirm "${apps[@]/#/niruxx/}"
+    pacman -Qk "${apps[@]}"
+    ;;
+fedora)
+    cat > /etc/yum.repos.d/niruxx.repo <<REPO
+[niruxx]
+name=niruxx
+baseurl=$base/fedora/\$releasever/\$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///key.asc
+REPO
+    dnf install -y --setopt=install_weak_deps=False quickshell "${apps[@]}"
+    rpm -q "${apps[@]}"
+    ;;
+debian|ubuntu)
+    . /etc/os-release
+    export DEBIAN_FRONTEND=noninteractive
+    if [ "$1" = debian ]; then
+        echo "deb http://deb.debian.org/debian trixie-backports main" >/etc/apt/sources.list.d/backports.list
+        apps+=(quickshell)
+    else
+        apps=(orbits)
+    fi
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates
+    install -Dm644 /key.asc /etc/apt/keyrings/niruxx.asc
+    cat >/etc/apt/sources.list.d/niruxx.sources <<SOURCE
+Types: deb
+URIs: $base/$1/
+Suites: $VERSION_CODENAME
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/niruxx.asc
+SOURCE
+    apt-get update --error-on=any
+    apt-get install -y --no-install-recommends "${apps[@]}"
+    dpkg-query -W "${apps[@]}"
+    ;;
+esac
+test -x /usr/bin/orbits
+if [ "$1" != ubuntu ]; then
+    for cmd in niri flamenco flamenco-greeter channex; do test -x "/usr/bin/$cmd"; done
+    test -e /usr/share/flamenco-greeter/greeter/Commons/Theme.qml
+    test -x "$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' /usr/lib/systemd/system/flamenco-widgets@.service)"
+fi
+echo "Verified $1 installation"
+CHECK

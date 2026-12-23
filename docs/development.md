@@ -6,15 +6,20 @@ Use Linux x86_64, Bash, Python 3.11+, Podman and network access to official dist
 set -eu
 python3 -m unittest discover -s tests
 python3 scripts/plan.py
-for target in arch debian ubuntu fedora; do
-  python3 scripts/build.py orbits "$target"
-done
+python3 - <<'PYTHON'
+import sys
+sys.path.insert(0, "scripts")
+from build import build, catalog
+for name, config in catalog["apps"].items():
+    for distro in config["revision"]:
+        build(name, distro)
+PYTHON
 scripts/assemble stage </dev/null
 tests/staging
 python3 -m http.server 8000 --bind 127.0.0.1 --directory .work/site
 ```
 
-For Arch alone, run only the Arch build and set the matrix on assembly.
+For Orbits on Arch alone, run `python3 scripts/build.py orbits arch` and set the matrix on assembly.
 
 ```sh
 MATRIX='{"include":[{"app":"orbits","target":"arch"}]}' scripts/assemble stage </dev/null
@@ -25,6 +30,10 @@ Arch maintainers with devtools can substitute `scripts/chroot "$HOME/.cache/niru
 
 ## Extend
 
-Add a reviewed catalog entry with an exact numeric release, commit, SHA-256 and per-target revision. Provide templates in packages/NAME, one dependency command per target in TARGET.deps and tests. The current adapters expect one any/all/noarch package matching NAME. Add an adapter for other layouts or version schemes. Keep target identifiers stable across published suites. Review generated packages before enabling production. Never silently replace a release at the same version and revision.
+Add a reviewed catalog entry with a reviewed version and optional exact tag, commit, SHA-256 and per-target revision. Provide templates in packages/NAME, one dependency command per target in TARGET.deps and tests. For binary imports add release.json with the exact upstream file, SHA-256, native version and revision. Set machine_code for x86_64/amd64 builds. Only reviewed tags with preview set explicitly can track prereleases. The optional TARGET.fetch command fetches locked dependencies before the build container loses network access. Add an adapter for other layouts or version schemes. Keep target identifiers stable across published suites. Review generated packages before enabling production. Never silently replace a release at the same version and revision.
 
 Infrastructure is licensed under GPL-3.0-or-later. Orbits recipes adapt the upstream 0.3.0 packaging under its GPL-3.0-or-later terms. Upstream licenses remain unchanged.
+
+## Signed feed smoke test
+
+After deployment run `tests/install-live arch`, `tests/install-live debian`, `tests/install-live fedora` and `tests/install-live ubuntu`. These create disposable containers. They do not change the host login manager.

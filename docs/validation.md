@@ -20,3 +20,9 @@ The [first signed release](https://github.com/niruxx/repository/actions/runs/512
 Restoring the public snapshot with the pinned certificate succeeded and all four duplicate releases were skipped. A connection reset during the first attempt led to bounded retries for transient download failures.
 
 Still untested: devtools chroot path, signed version upgrades and live R2/Worker hosting.
+
+## Expanded catalog
+
+The [expanded production run](https://github.com/niruxx/repository/actions/runs/51234607334) passed all 16 preparation jobs and combined staging validation. Nine binaries were checked against exact upstream release hashes. The additional source builds cover Greeter on Debian and Fedora plus Channex on Debian. The local Channex test suite reported 50 passes and four ignored cases. Native dependency resolution succeeded with official trixie-backports enabled for Quickshell. Both rebuilt Greeter service files invoke /usr/bin/python3.
+
+Chromium tested selection, install commands, setup dialogs and horizontal fit across all 16 combinations at 375, 768 and 1400 pixels. No graphical desktop session or display-manager switch was exercised.
