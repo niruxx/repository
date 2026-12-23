@@ -33,6 +33,8 @@ make check
 
 %install
 make install DESTDIR="%{buildroot}" PREFIX=%{_prefix}
+sed -i 's|^ExecStart=/usr/bin/python |ExecStart=/usr/bin/python3 |' %{buildroot}/usr/lib/systemd/system/flamenco-widgets@.service
+grep -q '^ExecStart=/usr/bin/python3 ' %{buildroot}/usr/lib/systemd/system/flamenco-widgets@.service
 sed -i '1c#!%{_bindir}/python3' "%{buildroot}%{_bindir}/%{name}"
 
 %post
