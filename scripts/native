@@ -18,7 +18,10 @@ case "$1" in
     ;;
   fedora)
     rpmbuild --define "_topdir /work/rpm" --define "_sourcedir /work" -bb *.spec
-    cp rpm/RPMS/noarch/*.rpm output/
+    shopt -s nullglob
+    rpms=(rpm/RPMS/*/*.rpm)
+    [[ ${#rpms[@]} -gt 0 ]]
+    cp "${rpms[@]}" output/
     rpm -qip output/*.rpm
     ;;
   *) exit 2;;

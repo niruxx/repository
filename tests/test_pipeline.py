@@ -91,13 +91,19 @@ class Pipeline(unittest.TestCase):
                 active.setdefault(target, {})[name] = item
                 self.assertIn(name, identity(name, target, app['version'], revision)[0])
         page = render(active, 'https://example.org', 'F' * 40)
-        self.assertEqual(page.count('<article data-panel='), 21)
+        self.assertEqual(page.count('<article data-panel='), 24)
         self.assertEqual(page.count('class="shots"'), 20)
         self.assertEqual(page.count('alt="Athena — Discover software"'), 4)
         self.assertIn('Keyring files', page)
         self.assertEqual(page.count('sudo apt install athena'), 2)
         self.assertIn('sudo pacman -Syu nightowls/athena', page)
         self.assertIn('sudo dnf --refresh install athena', page)
+        self.assertIn('KDE Rounded Corners', page)
+        self.assertIn('sudo pacman -Syu nightowls/kwin-effect-rounded-corners', page)
+        self.assertIn('sudo apt install kwin-effect-rounded-corners', page)
+        self.assertIn('sudo dnf --refresh install kwin-effect-rounded-corners', page)
+        self.assertIn('kwin-effect-rounded-corners-git', page)
+        self.assertIn('kwin-effect-roundcorners', page)
         self.assertIn('Conflicts with Niri', page)
         self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 3)
         self.assertEqual(page.count('niruxx’s fork of Biri'), 3)
@@ -119,3 +125,20 @@ class Pipeline(unittest.TestCase):
         block = bootstrap('https://niruxx.github.io/repository', fp)
         self.assertIn(sha256(key).hexdigest(), block)
         self.assertIn(block, Path('README.md').read_text())
+
+    def test_pinned_commit(self):
+        app = 'kwin-effect-rounded-corners'
+        cfg_app = catalog['apps'][app]
+        def lookup(repo, path):
+            self.assertEqual(path, 'commits/' + cfg_app['commit'])
+            return {'sha': cfg_app['commit']}
+        self.assertEqual(
+            discover(app, fetch=lookup),
+            [dict(app=app, target=t) for t in ('arch', 'debian', 'fedora')],
+        )
+        with self.assertRaises(ValueError):
+            discover(app, 'ubuntu', fetch=lookup)
+        with self.assertRaises(ValueError):
+            discover(app, tag='0.11.0', fetch=lookup)
+        with self.assertRaises(ValueError):
+            discover(app, fetch=lambda r, p: {'sha': '0' * 40})

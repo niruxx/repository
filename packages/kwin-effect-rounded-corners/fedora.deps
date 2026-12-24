@@ -1,0 +1,1 @@
+dnf install -y --setopt=install_weak_deps=False rpm-build make cmake gcc-c++ gettext extra-cmake-modules kf6-rpm-macros qt6-qtbase-devel qt6-qtbase-private-devel kwin-devel kf6-kconfigwidgets-devel kf6-kcmutils-devel kf6-ki18n-devel kf6-kwindowsystem-devel libepoxy-devel libxcb-devel libdrm-devel wayland-devel

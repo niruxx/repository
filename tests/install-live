@@ -14,7 +14,7 @@ esac
 "$engine" run --rm -i -v "$PWD/keys/nightowls.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
 set -eu
 base=https://niruxx.github.io/repository
-apps=(orbits flamenco-shell flamenco-greeter biri channex athena)
+apps=(orbits flamenco-shell flamenco-greeter biri channex athena kwin-effect-rounded-corners)
 case "$1" in
 arch)
     apps+=(nightowls-keyring)
@@ -71,6 +71,13 @@ if [ "$1" != ubuntu ]; then
     for cmd in niri flamenco flamenco-greeter channex; do test -x "/usr/bin/$cmd"; done
     test -e /usr/share/flamenco-greeter/greeter/Commons/Theme.qml
     test -x "$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' /usr/lib/systemd/system/flamenco-widgets@.service)"
+    found=0
+    for p in /usr/lib/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so \
+             /usr/lib64/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so \
+             /usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so; do
+        if test -f "$p"; then found=1; fi
+    done
+    test "$found" -eq 1
 fi
 echo "Verified $1 installation"
 CHECK

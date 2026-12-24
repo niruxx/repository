@@ -32,3 +32,9 @@ Chromium tested selection, install commands, setup dialogs and horizontal fit ac
 All 15 unit tests passed. Live discovery returned 21 entries including Athena on all four targets. The four imports matched the pinned SHA-256 values. Extraction into separate temporary directories confirmed an executable x86-64 `/usr/bin/athena` and the Athena desktop entry in each payload.
 
 Athena-only staging stopped with `scripts/assemble: line 11: podman: command not found`. Docker was also unavailable. Staging inventory, package manager installations, dependency resolution (including the shared DEB on Ubuntu), and desktop launch remain untested.
+
+## KDE Rounded Corners (`0.11.0`, commit `65f5684`)
+
+All 16 unit tests passed (including new `test_pinned_commit` and updated `test_package_browser` covering 24 package panels). `bash -n` passed on `scripts/native`, `tests/install-live`, and rendered Arch `PKGBUILD` / `.install` files. `make -f debian/rules -n binary` resolved cleanly on the rendered Debian recipe. Live discovery returned `arch`, `debian`, and `fedora` for `kwin-effect-rounded-corners` (24 entries total across the catalog). `build.prepare()` downloaded and verified the pinned `niruxx/KDE-Rounded-Corners` tarball (`6b76b97e1a820c72b10676af405caa67e1efd22e61c3feac237988bf7952c638`) across all three targets with no unreplaced template tokens, and `landing.render()` produced valid HTML containing the new entry, icon, and install commands.
+
+Native container build stopped with `FileNotFoundError: [Errno 2] No such file or directory: 'podman'`. Staging stopped with `scripts/assemble: line 11: podman: command not found`. Docker was also unavailable. Arch, Debian 13, and Fedora 45 native builds, KWin version pin extraction during package build, staging inventory, disposable container installations, live upgrade behavior, and visual desktop testing remain untested.

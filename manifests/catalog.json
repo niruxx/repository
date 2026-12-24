@@ -108,6 +108,19 @@
         "ubuntu": 1
       },
       "machine_code": true
+    },
+    "kwin-effect-rounded-corners": {
+      "repo": "niruxx/KDE-Rounded-Corners",
+      "version": "0.11.0",
+      "commit": "65f568465471c6aec63d51b6520160584f81a9d6",
+      "sha256": "6b76b97e1a820c72b10676af405caa67e1efd22e61c3feac237988bf7952c638",
+      "revision": {
+        "arch": 1,
+        "debian": 1,
+        "fedora": 1
+      },
+      "machine_code": true,
+      "pinned_commit": true
     }
   }
 }

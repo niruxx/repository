@@ -1,0 +1,1 @@
+apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential debhelper cmake g++ gettext extra-cmake-modules qt6-base-private-dev qt6-base-dev-tools libkf6configwidgets-dev libkf6kcmutils-dev libkf6i18n-dev kwin-dev libepoxy-dev libxcb1-dev libdrm-dev

@@ -1,0 +1,42 @@
+# Maintainer: niruxx
+pkgname=kwin-effect-rounded-corners
+pkgver=@VERSION@
+pkgrel=@REV@
+pkgdesc="Rounds the corners of your windows in KDE Plasma 6"
+arch=('x86_64')
+url="https://github.com/niruxx/KDE-Rounded-Corners"
+license=('GPL-3.0-or-later')
+depends=('kwin' 'qt6-base' 'kconfig' 'kconfigwidgets' 'kcmutils' 'ki18n' 'kcoreaddons' 'libepoxy' 'libxcb')
+makedepends=('cmake' 'extra-cmake-modules' 'gettext' 'vulkan-headers')
+optdepends=('qt6-tools: provides qdbus6 for load.sh/unload.sh helper scripts')
+conflicts=('kwin-effect-rounded-corners-git')
+options=('!debug')
+install=kwin-effect-rounded-corners.install
+source=(source.tar.gz)
+sha256sums=('@HASH@')
+
+build() {
+  cmake -B build -S @ROOT@ \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # The effect only loads against the KWin upstream version it was compiled
+  # against, so pin 'kwin' in the built package metadata (stripping -pkgrel).
+  local _kwin_ver _pinned=() _dep
+  _kwin_ver=$(pacman -Q kwin | awk '{print $2}' | sed 's/-[^-]*$//')
+  [[ -n "$_kwin_ver" ]] || return 1
+  for _dep in "${depends[@]}"; do
+    if [[ "$_dep" == 'kwin' ]]; then
+      _pinned+=("kwin=${_kwin_ver}")
+    else
+      _pinned+=("$_dep")
+    fi
+  done
+  depends=("${_pinned[@]}")
+}

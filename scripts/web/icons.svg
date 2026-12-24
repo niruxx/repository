@@ -12,6 +12,7 @@
 <g id="i-athena" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="m16 2 13 7v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M10 5l13 7"/></g>
 <g id="i-channex" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M13 4 8 28M24 4l-5 24M5 11h23M3 21h23"/></g>
 <g id="i-orbits" fill="currentColor"><circle cx="16" cy="16" r="6"/><ellipse cx="16" cy="16" rx="16" ry="7" transform="rotate(-35 16 16)" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="24" cy="4" r="2.8"/></g>
+<g id="i-kwin-effect-rounded-corners" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="4" y="4" width="24" height="24" rx="8"/><path d="M4 11h24" stroke-width="2.2"/></g>
 <path id="i-arch" fill="currentColor" d="M16 1 10 14l5 4-6-2L2 31l10-6q0-9 4-9t4 9l10 6-5-10-5-3 4 1z"/>
 <path id="i-debian" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M17 30C-2 22 4 0 18 3c14 2 10 20-1 17-6-2-4-10 2-9"/>
 <g id="i-fedora" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="16" cy="16" r="14"/><path d="M23 10c-1-4-7-4-7 2v9c0 6-8 5-8 0 0-3 2-4 5-4h8"/></g>

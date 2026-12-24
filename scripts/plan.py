@@ -42,6 +42,18 @@ def discover(name='', target='', tag='', fetch=api):
                 raise ValueError('The local keyring is Arch-only and has no release tag')
             rows.append(dict(app=key, target='arch'))
             continue
+        if cfg.get('pinned_commit'):
+            if tag:
+                raise ValueError('A commit-pinned package has no release tag')
+            if not re.fullmatch(r'[a-f0-9]{40}', cfg['commit']):
+                raise ValueError('Expected a 40-character lowercase commit SHA')
+            if fetch(repo, 'commits/' + cfg['commit'])['sha'] != cfg['commit']:
+                raise ValueError('Pinned commit mismatch')
+            for distro in [target] if target else cfg['revision']:
+                if distro not in catalog['targets'] or distro not in cfg['revision']:
+                    raise ValueError('Unsupported combination')
+                rows.append(dict(app=key, target=distro))
+            continue
         expected = cfg.get('tag', cfg['version'])
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,80}', expected) or tag and tag != expected:
             raise ValueError('Only the reviewed tag may be requested')

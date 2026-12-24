@@ -1,0 +1,28 @@
+post_install() {
+  cat <<'EOF'
+==> KDE-Rounded-Corners installed.
+    Enable it in:
+      System Settings -> Apps & Windows -> Window Management -> Desktop Effects -> Rounded Corners
+    Or load it immediately (inside your Plasma session):
+      dbus-send --dest=org.kde.KWin --print-reply /Effects org.kde.kwin.Effects.loadEffect string:kwin4_effect_shapecorners
+      qdbus6 org.kde.KWin /KWin reconfigure
+    Note: Rebuild and reinstall this package whenever KWin updates to a new version.
+EOF
+}
+
+post_upgrade() {
+  cat <<'EOF'
+==> KDE-Rounded-Corners upgraded.
+    Reload KWin (or log out and back in) to activate the updated plugin:
+      qdbus6 org.kde.KWin /KWin reconfigure
+EOF
+}
+
+post_remove() {
+  cat <<'EOF'
+==> KDE-Rounded-Corners removed.
+    Reload KWin (or log out and back in) to unload it from memory:
+      dbus-send --dest=org.kde.KWin --print-reply /Effects org.kde.kwin.Effects.unloadEffect string:kwin4_effect_shapecorners
+      qdbus6 org.kde.KWin /KWin reconfigure
+EOF
+}

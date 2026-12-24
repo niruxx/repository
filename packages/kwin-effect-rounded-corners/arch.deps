@@ -1,0 +1,1 @@
+pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules gettext vulkan-headers kwin qt6-base kconfig kconfigwidgets kcmutils ki18n kcoreaddons libepoxy libxcb

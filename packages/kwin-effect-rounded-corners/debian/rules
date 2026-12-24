@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+override_dh_auto_test:
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+override_dh_gencontrol:
+	set -e; \
+	so=$$(find debian/kwin-effect-rounded-corners -name 'kwin4_effect_shapecorners.so' | head -n1); \
+	test -n "$$so"; \
+	soname=$$(objdump -p "$$so" | awk '/NEEDED/ && $$2 ~ /^libkwin\.so/ {print $$2; exit}'); \
+	test -n "$$soname"; \
+	lib=$$(ldd "$$so" | awk -v s="$$soname" '$$1 == s {print $$3; exit}'); \
+	test -n "$$lib"; \
+	real=$$(readlink -f "$$lib"); \
+	kwin_pkg=$$( (dpkg-query -S "$$real" || dpkg-query -S "$$lib") 2>/dev/null | head -n1 | sed 's/[:,].*//' ); \
+	test -n "$$kwin_pkg"; \
+	kwin_ver=$$(dpkg-query -W -f='$${Version}' "$$kwin_pkg" | sed 's/-[^-]*$$//'); \
+	test -n "$$kwin_ver"; \
+	echo "kwin:Depends=$$kwin_pkg (>= $$kwin_ver), $$kwin_pkg (<< $$kwin_ver+)" >> debian/kwin-effect-rounded-corners.substvars
+	dh_gencontrol
