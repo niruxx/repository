@@ -27,6 +27,7 @@ For one-command setup, select your distribution in the [package browser](https:/
 | [Athena](https://github.com/niruxx/Athena) | `athena` | Stable | Stable |
 | [Orbits](https://github.com/niruxx/Orbits) | `orbits` | Stable | Stable |
 | [KDE Rounded Corners](https://github.com/niruxx/KDE-Rounded-Corners) | `kwin-effect-rounded-corners` | Stable | — |
+| [Kinora](https://github.com/niruxx/Kinora) | `plasma6-wallpapers-kinora` | Stable | Stable |
 
 The examples below use Orbits. Substitute the package name you want, or copy the individual command from the package browser.
 
@@ -34,6 +35,7 @@ The examples below use Orbits. Substitute the package name you want, or copy the
 - **Flamenco Shell and Greeter** need Quickshell and a Wayland compositor. On Debian 13 enable [official trixie-backports](https://backports.debian.org/Instructions/) first. Include `quickshell` in the APT or DNF install command. Greeter installs greetd and needs Shell. Try `flamenco-greeter preview` before changing the login service.
 - **Channex on Debian** uses GTK’s shortcut window for libadwaita 1.7 compatibility. The Channex and Biri RPMs carry Fedora 43 and 44 release suffixes respectively. See the [package provenance notes](docs/upstreams.md).
 - **KDE Rounded Corners** is maintained by [matinlotfali](https://github.com/matinlotfali/KDE-Rounded-Corners) and built from commit `65f5684` of [niruxx’s fork](https://github.com/niruxx/KDE-Rounded-Corners) (which includes Fedora 45 / KWin 6.8.80 compatibility fixes after `v0.11.0`). Each package pins the exact KWin version it was built against. Enable it in System Settings → Window Management → Desktop Effects → Rounded Corners.
+- **Kinora** needs KDE Plasma 6. Right-click the desktop, open **Configure Desktop and Wallpaper** and choose Kinora as the wallpaper type. If it is missing, or after an update, run `systemctl --user restart plasma-plasmashell.service`.
 
 ## Verify the public key
 

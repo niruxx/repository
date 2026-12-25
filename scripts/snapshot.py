@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 
 import installer
-from build import catalog
+from build import catalog, release_asset
 from metadata import arch, apt, fedora, identity, inspect, digest, require, run
 from plan import version
 
@@ -80,7 +80,7 @@ def assemble(rows, active, signer=None):
         cfg = catalog['apps'][app]
         item = dict(version=cfg['version'], revision=cfg['revision'][target], commit=cfg['commit'])
         rel, expected = identity(app, target, item['version'], item['revision'])
-        if 'tag' in cfg:
+        if 'tag' in cfg or release_asset(app, target):
             item.update(path=rel, native=expected, preview=cfg.get('preview', False))
         current = active.setdefault(target, {})
         if not advance(current.get(app), item):

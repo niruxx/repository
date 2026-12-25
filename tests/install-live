@@ -14,7 +14,7 @@ esac
 "$engine" run --rm -i -v "$PWD/keys/nightowls.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
 set -eu
 base=https://niruxx.github.io/repository
-apps=(orbits flamenco-shell flamenco-greeter biri channex athena kwin-effect-rounded-corners)
+apps=(orbits flamenco-shell flamenco-greeter biri channex athena kwin-effect-rounded-corners plasma6-wallpapers-kinora)
 case "$1" in
 arch)
     apps+=(nightowls-keyring)
@@ -47,7 +47,7 @@ debian|ubuntu)
         echo "deb http://deb.debian.org/debian trixie-backports main" >/etc/apt/sources.list.d/backports.list
         apps+=(quickshell)
     else
-        apps=(orbits athena)
+        apps=(orbits athena plasma6-wallpapers-kinora)
     fi
     apt-get update
     apt-get install -y --no-install-recommends ca-certificates
@@ -67,6 +67,7 @@ SOURCE
 esac
 test -x /usr/bin/orbits
 test -x /usr/bin/athena
+test -f /usr/share/plasma/wallpapers/com.kinora.wallpaper/metadata.json
 if [ "$1" != ubuntu ]; then
     for cmd in niri flamenco flamenco-greeter channex; do test -x "/usr/bin/$cmd"; done
     test -e /usr/share/flamenco-greeter/greeter/Commons/Theme.qml

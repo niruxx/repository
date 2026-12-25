@@ -69,8 +69,13 @@ def build(name, target):
         if revision != asset['revision']:
             raise ValueError('Upstream asset needs a matching native revision')
         rel, _ = identity(name, target, app['version'], revision)
-        url = "https://github.com/{}/releases/download/{}/{}".format(
-            app['repo'], app['tag'], asset['file'])
+        if app.get('pinned_commit'):
+            # Prebuilt package committed upstream, fetched at the reviewed commit.
+            url = "https://raw.githubusercontent.com/{}/{}/{}".format(
+                app['repo'], app['commit'], asset['path'])
+        else:
+            url = "https://github.com/{}/releases/download/{}/{}".format(
+                app['repo'], app['tag'], asset['file'])
         out = Path('.work/build', name, target)
         out.mkdir(parents=True, exist_ok=True)
         if any(out.iterdir()):
