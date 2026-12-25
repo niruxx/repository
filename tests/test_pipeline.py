@@ -91,7 +91,7 @@ class Pipeline(unittest.TestCase):
                 active.setdefault(target, {})[name] = item
                 self.assertIn(name, identity(name, target, app['version'], revision)[0])
         page = render(active, 'https://example.org', 'F' * 40)
-        self.assertEqual(page.count('<article data-panel='), 24)
+        self.assertEqual(page.count('<article data-panel='), 28)
         self.assertEqual(page.count('class="shots"'), 20)
         self.assertEqual(page.count('alt="Athena — Discover software"'), 4)
         self.assertIn('Keyring files', page)
@@ -104,6 +104,10 @@ class Pipeline(unittest.TestCase):
         self.assertIn('sudo dnf --refresh install kwin-effect-rounded-corners', page)
         self.assertIn('kwin-effect-rounded-corners-git', page)
         self.assertIn('kwin-effect-roundcorners', page)
+        self.assertIn('sudo pacman -Syu nightowls/plasma6-wallpapers-kinora', page)
+        self.assertEqual(page.count('sudo apt install plasma6-wallpapers-kinora'), 2)
+        self.assertIn('sudo dnf --refresh install plasma6-wallpapers-kinora', page)
+        self.assertIn('id="i-plasma6-wallpapers-kinora"', page)
         self.assertIn('Conflicts with Niri', page)
         self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 3)
         self.assertEqual(page.count('niruxx’s fork of Biri'), 3)
@@ -142,3 +146,20 @@ class Pipeline(unittest.TestCase):
             discover(app, tag='0.11.0', fetch=lookup)
         with self.assertRaises(ValueError):
             discover(app, fetch=lambda r, p: {'sha': '0' * 40})
+
+    def test_pinned_commit_import(self):
+        import tempfile
+        from build import build, release_asset
+        app = 'plasma6-wallpapers-kinora'
+        pin = catalog['apps'][app]['commit']
+        rows = discover(app, fetch=lambda r, p: {'sha': pin})
+        self.assertEqual([r['target'] for r in rows], ['arch', 'debian', 'ubuntu', 'fedora'])
+        for row in rows:
+            asset = release_asset(app, row['target'])
+            with tempfile.TemporaryDirectory() as tmp, \
+                    patch('build.Path', side_effect=lambda *a: Path(tmp, *a) if a[0] == '.work/build' else Path(*a)), \
+                    patch('build.subprocess.run') as curl, patch('metadata.digest', return_value='wrong'):
+                with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                    build(app, row['target'])
+            self.assertIn(f"https://raw.githubusercontent.com/niruxx/Kinora/{pin}/dist/{asset['file']}",
+                          curl.call_args.args[0])

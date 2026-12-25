@@ -15,6 +15,7 @@ APPS = {
     'channex': ('Channex', 'Imageboard browser', 'Browse boards, follow threads and view media in a native GTK 4 and libadwaita app.'),
     'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
     'kwin-effect-rounded-corners': ('KDE Rounded Corners', 'KWin effect', 'A KDE Plasma 6 KWin desktop effect that rounds window corners and optionally adds outlines with minimal performance impact.'),
+    'plasma6-wallpapers-kinora': ('Kinora', 'Plasma wallpaper', 'Play local videos and animated GIFs as your KDE Plasma 6 wallpaper. Playback pauses behind maximized windows and the lock screen to save power.'),
     'nightowls-keyring': ('NightOwls Keyring', 'Repository keys', 'Keeps the NightOwls public signing certificate current through Pacman. For a first install, open Set up repository to establish trust.'),
 }
 
@@ -114,6 +115,8 @@ def workspace(target, apps, base, fingerprint):
         if name == 'kwin-effect-rounded-corners':
             note = 'Requires KDE Plasma 6 and the exact KWin version this package was built against. Enable it in System Settings → Window Management → Desktop Effects → Rounded Corners.'
             note += ' Conflicts with <code>' + ('kwin-effect-rounded-corners-git' if target == 'arch' else 'kwin-effect-roundcorners') + '</code>.'
+        if name == 'plasma6-wallpapers-kinora':
+            note = 'Requires KDE Plasma 6. Right-click the desktop, open Configure Desktop and Wallpaper and choose Kinora as the wallpaper type. If it is missing, or after an update, run <code>systemctl --user restart plasma-plasmashell.service</code>.'
         if target == 'fedora' and name in ('channex', 'biri'):
             note += ' RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
         packages = ('quickshell ' if name.startswith('flamenco-') and target != 'arch' else '') + name

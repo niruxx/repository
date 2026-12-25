@@ -121,6 +121,19 @@
       },
       "machine_code": true,
       "pinned_commit": true
+    },
+    "plasma6-wallpapers-kinora": {
+      "repo": "niruxx/Kinora",
+      "version": "0.5.0",
+      "commit": "b61c89fdb8ced38036366e2d4eb79ce7d7c190f5",
+      "sha256": "35df800362ebc1bd5c1cb6317cd1e42b421edcfd330753afa88f573d7f3eea85",
+      "revision": {
+        "arch": 1,
+        "debian": 1,
+        "ubuntu": 1,
+        "fedora": 1
+      },
+      "pinned_commit": true
     }
   }
 }

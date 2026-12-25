@@ -38,3 +38,9 @@ Athena-only staging stopped with `scripts/assemble: line 11: podman: command not
 All 16 unit tests passed (including new `test_pinned_commit` and updated `test_package_browser` covering 24 package panels). `bash -n` passed on `scripts/native`, `tests/install-live`, and rendered Arch `PKGBUILD` / `.install` files. `make -f debian/rules -n binary` resolved cleanly on the rendered Debian recipe. Live discovery returned `arch`, `debian`, and `fedora` for `kwin-effect-rounded-corners` (24 entries total across the catalog). `build.prepare()` downloaded and verified the pinned `niruxx/KDE-Rounded-Corners` tarball (`6b76b97e1a820c72b10676af405caa67e1efd22e61c3feac237988bf7952c638`) across all three targets with no unreplaced template tokens, and `landing.render()` produced valid HTML containing the new entry, icon, and install commands.
 
 Native container build stopped with `FileNotFoundError: [Errno 2] No such file or directory: 'podman'`. Staging stopped with `scripts/assemble: line 11: podman: command not found`. Docker was also unavailable. Arch, Debian 13, and Fedora 45 native builds, KWin version pin extraction during package build, staging inventory, disposable container installations, live upgrade behavior, and visual desktop testing remain untested.
+
+## Kinora 0.5.0 (commit `b61c89f`)
+
+All 17 unit tests passed, including the new `test_pinned_commit_import` and `test_package_browser` covering 28 package panels. Live discovery of Kinora returned all four targets. `scripts/build.py` fetched the prebuilt Arch, DEB and RPM files from the pinned commit and matched the reviewed SHA-256 values. The Arch and DEB plugin files are identical to `package/` in the pinned source. Every declared dependency name was found in the Debian 13, Ubuntu 26.04 and Fedora 45 indexes.
+
+Podman and Docker were unavailable, so staging inventory, index generation, package manager installations, RPM signing and use in a Plasma session remain untested.
