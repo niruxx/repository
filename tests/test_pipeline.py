@@ -20,7 +20,7 @@ def fetch(repo, endpoint):
 
 class Pipeline(unittest.TestCase):
     def test_allowlist(self):
-        self.assertEqual(len(discover('orbits', fetch=fetch)), 4)
+        self.assertEqual(len(discover('orbits', fetch=fetch)), 2)
         for args in [('bad',), ('orbits', '../'), ('orbits', 'arch', '1;id'),
                      ('orbits', '', '01.0.0'), ('', '', '1.2.3')]:
             with self.assertRaises(ValueError):
@@ -47,7 +47,7 @@ class Pipeline(unittest.TestCase):
     def test_trust(self):
         page = render({t: {'orbits': dict(version='1.2.3', revision=4, commit=cfg['commit'])}
                        for t in cfg['revision']}, 'https://example.org', 'A' * 40)
-        for text in ('1.2.3-4', 'DatabaseRequired', 'Signed-By:', 'repo_gpgcheck=1', 'gpgcheck=1'):
+        for text in ('1.2.3-4', 'DatabaseRequired', 'repo_gpgcheck=1', 'gpgcheck=1'):
             self.assertIn(text, page)
 
     def test_pins(self):
@@ -67,6 +67,25 @@ class Pipeline(unittest.TestCase):
             download(dest.name, dest)
             self.assertEqual(fetch.call_count, 2)
             self.assertEqual(dest.read_bytes(), b'complete')
+
+    def test_restore_drops_retired_targets(self):
+        import hashlib
+        import json
+        import tempfile
+        import snapshot
+        payload = b'package'
+        sha = hashlib.sha256(payload).hexdigest()
+        names = ['arch/x86_64/a.pkg.tar.zst', 'debian/pool/a.deb', 'ubuntu/dists/resolute/InRelease', 'index.html']
+        state = json.dumps(dict(active={t: {'orbits': {}} for t in ('arch', 'debian', 'ubuntu', 'fedora')},
+                                files={n: sha for n in names})).encode()
+        requested = []
+        def download(name, dest):
+            requested.append(name)
+            dest.write_bytes(state if name == 'snapshot.json' else payload)
+        with tempfile.TemporaryDirectory() as folder, patch('snapshot.site', Path(folder).resolve()), \
+                patch('snapshot.run'), patch('snapshot.download', side_effect=download):
+            self.assertEqual(set(snapshot.restore()), {'arch', 'fedora'})
+        self.assertEqual(requested, ['snapshot.json', 'snapshot.json.sig', names[0], names[3]])
 
     def test_preview_pin_and_artifact(self):
         from build import release_asset
@@ -91,27 +110,28 @@ class Pipeline(unittest.TestCase):
                 active.setdefault(target, {})[name] = item
                 self.assertIn(name, identity(name, target, app['version'], revision)[0])
         page = render(active, 'https://example.org', 'F' * 40)
-        self.assertEqual(page.count('<article data-panel='), 28)
-        self.assertEqual(page.count('class="shots"'), 20)
-        self.assertEqual(page.count('alt="Athena — Discover software"'), 4)
+        self.assertEqual(page.count('<article data-panel='), 19)
+        self.assertEqual(page.count('class="shots"'), 14)
+        self.assertEqual(page.count('alt="Athena — Discover software"'), 2)
         self.assertIn('Keyring files', page)
-        self.assertEqual(page.count('sudo apt install athena'), 2)
         self.assertIn('sudo pacman -Syu nightowls/athena', page)
         self.assertIn('sudo dnf --refresh install athena', page)
         self.assertIn('KDE Rounded Corners', page)
         self.assertIn('sudo pacman -Syu nightowls/kwin-effect-rounded-corners', page)
-        self.assertIn('sudo apt install kwin-effect-rounded-corners', page)
         self.assertIn('sudo dnf --refresh install kwin-effect-rounded-corners', page)
         self.assertIn('kwin-effect-rounded-corners-git', page)
         self.assertIn('kwin-effect-roundcorners', page)
         self.assertIn('sudo pacman -Syu nightowls/plasma6-wallpapers-kinora', page)
-        self.assertEqual(page.count('sudo apt install plasma6-wallpapers-kinora'), 2)
         self.assertIn('sudo dnf --refresh install plasma6-wallpapers-kinora', page)
         self.assertIn('id="i-plasma6-wallpapers-kinora"', page)
         self.assertIn('Conflicts with Niri', page)
-        self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 3)
-        self.assertEqual(page.count('niruxx’s fork of Biri'), 3)
-        self.assertIn('trixie-backports', page)
+        self.assertEqual(page.count('href="https://github.com/barrulus/biri"'), 2)
+        self.assertEqual(page.count('niruxx’s fork of Biri'), 2)
+        self.assertIn('sudo pacman -Syu nightowls/tokamak-kde-session-self-contained<', page)
+        self.assertIn('sudo dnf --refresh install tokamak-kde-session<', page)
+        self.assertEqual(page.count('alt="Tokamak — Tokamak dark"'), 2)
+        for retired in ('debian', 'ubuntu', 'sudo apt'):
+            self.assertNotIn(retired, page.lower())
         self.assertIn('sudo pacman -Syu nightowls/biri', page)
         self.assertNotIn('@@', page)
 
@@ -138,7 +158,7 @@ class Pipeline(unittest.TestCase):
             return {'sha': cfg_app['commit']}
         self.assertEqual(
             discover(app, fetch=lookup),
-            [dict(app=app, target=t) for t in ('arch', 'debian', 'fedora')],
+            [dict(app=app, target=t) for t in ('arch', 'fedora')],
         )
         with self.assertRaises(ValueError):
             discover(app, 'ubuntu', fetch=lookup)
@@ -153,7 +173,7 @@ class Pipeline(unittest.TestCase):
         app = 'plasma6-wallpapers-kinora'
         pin = catalog['apps'][app]['commit']
         rows = discover(app, fetch=lambda r, p: {'sha': pin})
-        self.assertEqual([r['target'] for r in rows], ['arch', 'debian', 'ubuntu', 'fedora'])
+        self.assertEqual([r['target'] for r in rows], ['arch', 'fedora'])
         for row in rows:
             asset = release_asset(app, row['target'])
             with tempfile.TemporaryDirectory() as tmp, \

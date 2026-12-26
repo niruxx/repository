@@ -1,4 +1,0 @@
-target/release/channex usr/bin/
-data/*.desktop usr/share/applications/
-data/*.metainfo.xml usr/share/metainfo/
-data/icons/hicolor/scalable/apps/*.svg usr/share/icons/hicolor/scalable/apps/

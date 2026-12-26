@@ -1,0 +1,8 @@
+{
+  "fedora": {
+    "file": "tokamak-kde-session-20261224-1.fc45.x86_64.rpm",
+    "sha256": "206a5d8cecd8ade0cc52df9a42d583ebda7d2d1fd23128873d67f8faf0fdfbcd",
+    "native": "20261224-1.fc45",
+    "revision": 1
+  }
+}

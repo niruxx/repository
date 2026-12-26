@@ -5,12 +5,6 @@
     "native": "26.4.0.r20261222044441.gitb4f83079ccb5-1",
     "revision": 1
   },
-  "debian": {
-    "file": "biri-debian13-amd64.deb",
-    "sha256": "59b5bd299a05d7d8b042a015b2f0169a77db32d78547c8bdc799df87c615f5dc",
-    "native": "26.4.0+git20261222044441.gitb4f83079ccb5-1",
-    "revision": 1
-  },
   "fedora": {
     "file": "biri-fedora44-x86_64.rpm",
     "sha256": "d75086bb186d4ea5cdce7ab9493f3d3051841148c80952a531a19e6ae6fa7923",

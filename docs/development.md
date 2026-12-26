@@ -30,10 +30,10 @@ Arch maintainers with devtools can substitute `scripts/chroot "$HOME/.cache/niru
 
 ## Extend
 
-Add a reviewed catalog entry with a reviewed version and optional exact tag, commit, SHA-256 and per-target revision. Provide templates in packages/NAME, one dependency command per target in TARGET.deps and tests. For binary imports add release.json with the exact upstream file, SHA-256, native version and revision. When upstream commits its packages instead of attaching them to a release, set pinned_commit in the catalog and add the repository path of each file as path. Set machine_code for x86_64/amd64 builds. Only reviewed tags with preview set explicitly can track prereleases. The optional TARGET.fetch command fetches locked dependencies before the build container loses network access. Add an adapter for other layouts or version schemes. Keep target identifiers stable across published suites. Review generated packages before enabling production. Never silently replace a release at the same version and revision.
+Add a reviewed catalog entry with a reviewed version and optional exact tag, commit, SHA-256 and per-target revision. Provide templates in packages/NAME, one dependency command per target in TARGET.deps and tests. For binary imports add release.json with the exact upstream file, SHA-256, native version and revision. When upstream commits its packages instead of attaching them to a release, set pinned_commit in the catalog and add the repository path of each file as path. Set machine_code for x86_64 builds. Only reviewed tags with preview set explicitly can track prereleases. The optional TARGET.fetch command fetches locked dependencies before the build container loses network access. Add an adapter for other layouts or version schemes. Keep target identifiers stable across published suites. Review generated packages before enabling production. Never silently replace a release at the same version and revision.
 
 Infrastructure is licensed under GPL-3.0-or-later. Orbits recipes adapt the upstream 0.3.0 packaging under its GPL-3.0-or-later terms. Upstream licenses remain unchanged.
 
 ## Signed feed smoke test
 
-After deployment run `tests/install-live arch`, `tests/install-live debian`, `tests/install-live fedora` and `tests/install-live ubuntu`. These create disposable containers. They do not change the host login manager.
+After deployment run `tests/install-live arch` and `tests/install-live fedora`. These create disposable containers. They do not change the host login manager.

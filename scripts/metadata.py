@@ -33,13 +33,9 @@ def identity(app, target, version, revision):
     v = asset['native'] if asset else f"{version.replace('-rc', '~rc')}-{revision}"
     if target == 'arch':
         return f'arch/{suite}/{app}-{v}-{arch}.pkg.tar.zst', v
-    if target == 'fedora':
-        if not asset:
-            v += '.fc' + suite
-        return f'fedora/{suite}/x86_64/{app}-{v}.{arch}.rpm', v
     if not asset:
-        v += '+' + suite + '1'
-    return f'{target}/pool/main/{app[0]}/{app}/{app}_{v}_{arch}.deb', v
+        v += '.fc' + suite
+    return f'fedora/{suite}/x86_64/{app}-{v}.{arch}.rpm', v
 
 
 def inspect(path, target, app, expected):
@@ -66,14 +62,10 @@ def inspect(path, target, app, expected):
         fields = run('bsdtar', '-xOf', path, '.PKGINFO').splitlines()
         require(f'pkgname = {app}' in fields and f'pkgver = {expected}' in fields
                 and f'arch = {arch}' in fields, 'Arch identity mismatch')
-    elif target == 'fedora':
+    else:
         run('rpmkeys', '--checksig', path)
         actual = run('rpm', '-qp', '--qf', '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}', path)
         require(actual == f'{app} {expected} {arch}', 'RPM identity mismatch')
-    else:
-        run('dpkg-deb', '--contents', path)
-        actual = run('dpkg-deb', '-W', '--showformat=' + '${Package} ${Version} ${Architecture}', path)
-        require(actual == f'{app} {expected} {arch}', 'DEB identity mismatch')
 
 
 def arch(root, packages, sign):
@@ -105,35 +97,6 @@ def arch(root, packages, sign):
             old.unlink(missing_ok=True)
             if sign or not suffix.endswith('.sig'):
                 shutil.copyfile(root / (alias.name + suffix), old)
-
-
-def apt(root, suite, packages, sign):
-    with tempfile.TemporaryDirectory() as tmp:
-        base = Path(tmp)
-        (base / 'conf').mkdir()
-        (base / 'conf/distributions').write_text(
-            f'Codename: {suite}\nSuite: {suite}\nComponents: main\nArchitectures: amd64\n')
-        run('reprepro', '-b', tmp, 'includedeb', suite, *packages)
-        dist = root / 'dists' / suite
-        shutil.copytree(base / 'dists' / suite, dist, dirs_exist_ok=True)
-    index = dist / 'main/binary-amd64/Packages'
-    release = dist / 'Release'
-    hashes = release.read_text().split('SHA256:\n', 1)[1]
-    for line in hashes.splitlines():
-        sha, size, name = line.split()
-        file = dist / name
-        require(file.stat().st_size == int(size) and digest(file) == sha, 'APT Release mismatch')
-        alias = file.parent / 'by-hash/SHA256' / sha
-        alias.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(file, alias)
-    release.write_text('Acquire-By-Hash: yes\n' + release.read_text())
-    entries = index.read_text().split('\n\n')
-    for pkg in packages:
-        require(any(f'Filename: {pkg.relative_to(root)}\n' in e and digest(pkg) in e for e in entries),
-                'APT index mismatch')
-    if sign:
-        sign(release, '.gpg')
-        sign(release, 'inline')
 
 
 def fedora(root, packages, sign):

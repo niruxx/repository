@@ -19,7 +19,7 @@ class InstallerTests(unittest.TestCase):
             script, = Path(folder, 'setup').glob('*.sh')
             self.assertEqual(script.stem, hashlib.sha256(script.read_bytes()).hexdigest())
             subprocess.run(['bash', '-n', script], check=True)
-            for distro in ('arch', 'debian', 'ubuntu', 'fedora'):
+            for distro in ('arch', 'fedora'):
                 command = installer.command(distro, BASE)
                 self.assertIn(script.stem, command)
                 self.assertEqual(len(command.splitlines()), 1)

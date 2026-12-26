@@ -3,12 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 engine=${ENGINE:-podman}
-target=${1:?arch, debian, fedora or ubuntu}
+target=${1:?arch or fedora}
 case "$target" in
   arch) image=archlinux:latest;;
-  debian) image=debian:trixie;;
   fedora) image=fedora:45;;
-  ubuntu) image=ubuntu:26.04;;
   *) exit 2;;
 esac
 "$engine" run --rm -i -v "$PWD/keys/nightowls.asc:/key.asc:ro" "docker.io/library/$image" bash -se -- "$target" <<'CHECK'
@@ -17,7 +15,7 @@ base=https://niruxx.github.io/repository
 apps=(orbits flamenco-shell flamenco-greeter biri channex athena kwin-effect-rounded-corners plasma6-wallpapers-kinora)
 case "$1" in
 arch)
-    apps+=(nightowls-keyring)
+    apps+=(nightowls-keyring tokamak-kde-session-self-contained)
     pacman-key --init
     pacman-key --populate archlinux
     pacman-key --add /key.asc
@@ -28,6 +26,7 @@ arch)
     pacman -Qk "${apps[@]}"
     ;;
 fedora)
+    apps+=(tokamak-kde-session)
     cat > /etc/yum.repos.d/nightowls.repo <<REPO
 [nightowls]
 name=NightOwls
@@ -40,45 +39,19 @@ REPO
     dnf install -y --setopt=install_weak_deps=False quickshell "${apps[@]}"
     rpm -q "${apps[@]}"
     ;;
-debian|ubuntu)
-    . /etc/os-release
-    export DEBIAN_FRONTEND=noninteractive
-    if [ "$1" = debian ]; then
-        echo "deb http://deb.debian.org/debian trixie-backports main" >/etc/apt/sources.list.d/backports.list
-        apps+=(quickshell)
-    else
-        apps=(orbits athena plasma6-wallpapers-kinora)
-    fi
-    apt-get update
-    apt-get install -y --no-install-recommends ca-certificates
-    install -Dm644 /key.asc /etc/apt/keyrings/nightowls.asc
-    cat >/etc/apt/sources.list.d/nightowls.sources <<SOURCE
-Types: deb
-URIs: $base/$1/
-Suites: $VERSION_CODENAME
-Components: main
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/nightowls.asc
-SOURCE
-    apt-get update --error-on=any
-    apt-get install -y --no-install-recommends "${apps[@]}"
-    dpkg-query -W "${apps[@]}"
-    ;;
 esac
 test -x /usr/bin/orbits
 test -x /usr/bin/athena
 test -f /usr/share/plasma/wallpapers/com.kinora.wallpaper/metadata.json
-if [ "$1" != ubuntu ]; then
-    for cmd in niri flamenco flamenco-greeter channex; do test -x "/usr/bin/$cmd"; done
-    test -e /usr/share/flamenco-greeter/greeter/Commons/Theme.qml
-    test -x "$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' /usr/lib/systemd/system/flamenco-widgets@.service)"
-    found=0
-    for p in /usr/lib/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so \
-             /usr/lib64/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so \
-             /usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so; do
-        if test -f "$p"; then found=1; fi
-    done
-    test "$found" -eq 1
-fi
+test -f /usr/share/wayland-sessions/tokamak.desktop
+for cmd in niri flamenco flamenco-greeter channex; do test -x "/usr/bin/$cmd"; done
+test -e /usr/share/flamenco-greeter/greeter/Commons/Theme.qml
+test -x "$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' /usr/lib/systemd/system/flamenco-widgets@.service)"
+found=0
+for p in /usr/lib/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so \
+         /usr/lib64/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so; do
+    if test -f "$p"; then found=1; fi
+done
+test "$found" -eq 1
 echo "Verified $1 installation"
 CHECK
