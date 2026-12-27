@@ -11,7 +11,7 @@ import urllib.request
 
 import installer
 from build import catalog, release_asset
-from metadata import arch, apt, fedora, identity, inspect, digest, require, run
+from metadata import arch, fedora, identity, inspect, digest, require, run
 from plan import version
 
 site = Path('.work/site').resolve()
@@ -48,17 +48,21 @@ def download(name, dest):
 
 
 def restore():
+    """Bring back the last signed snapshot, leaving out distributions no longer in the catalog."""
     for name in ('snapshot.json', 'snapshot.json.sig'):
         download(name, site / name)
     run('gpg', '--verify', site / 'snapshot.json.sig', site / 'snapshot.json')
     state = json.loads((site / 'snapshot.json').read_text())
+    retired = set(state['active']) - set(catalog['targets'])
     for name, sha in state['files'].items():
+        if name.split('/')[0] in retired:
+            continue
         dest = site / name
         require(dest.resolve().is_relative_to(site), 'Unsafe path')
         dest.parent.mkdir(exist_ok=True, parents=True)
         download(name, dest)
         require(digest(dest) == sha, 'Previous snapshot damaged')
-    return state['active']
+    return {target: apps for target, apps in state['active'].items() if target not in retired}
 
 
 def advance(previous, item):
@@ -107,10 +111,7 @@ def assemble(rows, active, signer=None):
         for app, item in active[target].items():
             path, _ = identity(app, target, item['version'], item['revision'])
             files.append(site / item.get('path', path))
-        if target in ('debian', 'ubuntu'):
-            apt(site / target, catalog['targets'][target][1], files, signer)
-        else:
-            (arch if target == 'arch' else fedora)(files[0].parent, files, signer)
+        (arch if target == 'arch' else fedora)(files[0].parent, files, signer)
     return changed
 
 

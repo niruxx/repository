@@ -10,7 +10,7 @@ Pages and the repository variables BASE_URL and BACKEND are configured. Both sig
 4. Run Reconcile manually with publish off. Inspect CI logs and package artifacts. Set the signing environment variables FINGERPRINT and, for an empty origin only, BOOTSTRAP=yes. Set repository variable PRODUCTION=enabled. Run Reconcile on main with publish checked and all filters empty. Approve signing and then deployment after review. Remove BOOTSTRAP immediately. A missing prior inventory otherwise stops the run. The first published snapshot must be available before another run.
 5. Download snapshot.json and snapshot.json.sig from the origin. Verify with the approved public certificate. Test each package manager in a disposable OS before announcing availability. Confirm DNF imports both package and repository keys. Test a revision bump, a duplicate run and a failed build. Clear PRODUCTION to pause new publishing runs and cancel pending approvals during incidents.
 
-[GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) include a 1 GB published site, 100 GB/month soft bandwidth limit and a 10-minute deployment timeout. Check usage policy before rollout. The pipeline stops Pages assembly at 990 MB. Monitor growth and migrate early.
+[GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) include a 1 GB published site, 100 GB/month soft bandwidth limit and a 10-minute deployment timeout. Check usage policy before rollout. The pipeline stops Pages assembly at 990 MB. Monitor growth and migrate early. The Tokamak packages take about 756 MB of that budget, and old packages are kept, so another Tokamak version does not fit on Pages. Move to R2 or prune old packages first. Each Reconcile run on main also downloads the whole published site again, which counts toward the bandwidth limit.
 
 ## Operator-owned OpenPGP key
 
@@ -24,7 +24,7 @@ Before expiry, add a replacement subkey to the same primary. Distribute the upda
 
 ## Clients
 
-Use the generated site's instructions only after publication. Download keys/nightowls.asc over HTTPS and verify the full fingerprint against the independent announcement before trusting it. The Arch stanza requires package and database signatures. APT deb822 sources scope trust with Signed-By. The Fedora repo enables both gpgcheck and repo_gpgcheck. Exact commands are generated in scripts/landing.py using the configured origin and indexed versions.
+Use the generated site's instructions only after publication. Download keys/nightowls.asc over HTTPS and verify the full fingerprint against the independent announcement before trusting it. The Arch stanza requires package and database signatures. The Fedora repo enables both gpgcheck and repo_gpgcheck. Exact commands are generated in scripts/landing.py using the configured origin and indexed versions.
 
 ## Release dispatch
 

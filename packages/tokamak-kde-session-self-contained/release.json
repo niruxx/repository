@@ -1,0 +1,8 @@
+{
+  "arch": {
+    "file": "tokamak-kde-session-self-contained-20261224-2-x86_64.pkg.tar.zst",
+    "sha256": "4fb48ecc4183cf066d332e55acad469965fbe08be22b7f13ee22edf6062c9803",
+    "native": "20261224-2",
+    "revision": 2
+  }
+}

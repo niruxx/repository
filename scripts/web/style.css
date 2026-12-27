@@ -41,7 +41,7 @@ em{display:block;font:400 13px/1.55 system-ui;color:var(--dim)}
 .arrow{margin-left:auto;font-size:22px;color:var(--dim)}
 .badge{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 16%,#13101d)}
 .badge .icon{width:55%;height:55%}
-.flamenco-shell{--ink:#ff9db9}.flamenco-greeter{--ink:#f4ca85}.biri{--ink:#b7a6ff}.athena{--ink:#a4df95}.channex{--ink:#83e5d6}.orbits{--ink:#8ecaff}.kwin-effect-rounded-corners{--ink:#ffbe98}.plasma6-wallpapers-kinora{--ink:#f2a7e0}
+.flamenco-shell{--ink:#ff9db9}.flamenco-greeter{--ink:#f4ca85}.biri{--ink:#b7a6ff}.athena{--ink:#a4df95}.channex{--ink:#83e5d6}.orbits{--ink:#8ecaff}.kwin-effect-rounded-corners{--ink:#ffbe98}.plasma6-wallpapers-kinora{--ink:#f2a7e0}.tokamak-kde-session,.tokamak-kde-session-self-contained{--ink:#a99bff}
 .detail,dialog{padding:clamp(20px,3vw,36px)}
 .heading{gap:20px}
 .heading>div{min-width:0}

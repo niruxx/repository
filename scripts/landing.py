@@ -6,7 +6,8 @@ from metadata import identity
 import installer
 
 WEB = Path(__file__).with_name('web')
-DISTROS = {'arch': 'Arch Linux', 'debian': 'Debian 13', 'fedora': 'Fedora 45', 'ubuntu': 'Ubuntu 26.04'}
+DISTROS = {'arch': 'Arch Linux', 'fedora': 'Fedora 45'}
+TOKAMAK = ('Tokamak', 'Plasma session', 'Niccolò Venerandi’s redesign of KDE Plasma as a separate login session. Your normal Plasma stays installed and keeps its own settings.')
 APPS = {
     'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
     'flamenco-greeter': ('Flamenco Greeter', 'Login screen', 'A Wayland login screen for greetd that shares the theme and widgets of Flamenco Shell. Preview it before changing your login service.'),
@@ -16,10 +17,13 @@ APPS = {
     'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
     'kwin-effect-rounded-corners': ('KDE Rounded Corners', 'KWin effect', 'A KDE Plasma 6 KWin desktop effect that rounds window corners and optionally adds outlines with minimal performance impact.'),
     'plasma6-wallpapers-kinora': ('Kinora', 'Plasma wallpaper', 'Play local videos and animated GIFs as your KDE Plasma 6 wallpaper. Playback pauses behind maximized windows and the lock screen to save power.'),
+    'tokamak-kde-session-self-contained': TOKAMAK,
+    'tokamak-kde-session': TOKAMAK,
     'nightowls-keyring': ('NightOwls Keyring', 'Repository keys', 'Keeps the NightOwls public signing certificate current through Pacman. For a first install, open Set up repository to establish trust.'),
 }
 
 
+TOKAMAK_SHOTS = ('docs/screenshots', [('tokamak-light', 'Tokamak light'), ('tokamak-dark', 'Tokamak dark')])
 # Pin documentation separately when screenshots postdate the packaged release.
 SHOTS = {
     'athena': ('docs/screenshots', [('discover', 'Discover software'), ('installed', 'Installed packages'), ('updates', 'Available updates')]),
@@ -28,6 +32,8 @@ SHOTS = {
     'biri': ('docs/wiki/img', [('fullscreen-window-in-overview', 'Window overview'), ('blur', 'Blur effect'), ('focus-ring', 'Focus ring')]),
     'channex': ('screenshots', [('catalog', 'Board catalog'), ('thread', 'Thread view'), ('preferences', 'Preferences')]),
     'orbits': ('docs/images', [('app-colors', 'App colors'), ('login-screen', 'Login screen editor')]),
+    'tokamak-kde-session-self-contained': TOKAMAK_SHOTS,
+    'tokamak-kde-session': TOKAMAK_SHOTS,
 }
 
 
@@ -60,14 +66,12 @@ def snippet(text):
 
 
 def setup(target, base, fingerprint):
-    suite = catalog['targets'][target][1]
     if target == 'arch':
         return ('<p>Append once to <code>/etc/pacman.conf</code>. If you already use the previous repository, rename its section instead of adding a second one.</p>' +
                 snippet(f'[nightowls]\nSigLevel = Required DatabaseRequired\nServer = {base}/arch/$arch') +
                 '<h3>3. Install the keyring</h3><p>Run this Bash block once. It checks the certificate checksum before locally trusting the fingerprint and installing the keyring. No saved key file is required.</p>' +
                 snippet(bootstrap(base, fingerprint)))
-    if target == 'fedora':
-        return snippet('sudo install -Dm644 nightowls.asc /etc/pki/rpm-gpg/nightowls.asc') + (
+    return snippet('sudo install -Dm644 nightowls.asc /etc/pki/rpm-gpg/nightowls.asc') + (
             '<p>Save as <code>/etc/yum.repos.d/nightowls.repo</code>. Check each import fingerprint.</p>'
         ) + snippet(f"""[nightowls]
 name=NightOwls
@@ -76,14 +80,6 @@ enabled=1
 gpgcheck=1
 repo_gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/nightowls.asc""")
-    return snippet('sudo install -Dm644 nightowls.asc /etc/apt/keyrings/nightowls.asc') + (
-        '<p>Save as <code>/etc/apt/sources.list.d/nightowls.sources</code>.</p>'
-    ) + snippet(f"""Types: deb
-URIs: {base}/{target}/
-Suites: {suite}
-Components: main
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/nightowls.asc""") + snippet('sudo apt update')
 
 
 def icon(key):
@@ -108,8 +104,6 @@ def workspace(target, apps, base, fingerprint):
             note = 'Conflicts with Niri. Review the proposed replacement before confirming. Use a separate session when switching compositors.'
         if name.startswith('flamenco-'):
             note = 'Requires Quickshell and a Wayland compositor.'
-            if target == 'debian':
-                note += ' Enable <a href="https://backports.debian.org/Instructions/">trixie-backports</a> for Quickshell first.'
             if name == 'flamenco-greeter':
                 note += ' Installs Flamenco Shell and greetd. Run <code>flamenco-greeter preview</code> before enabling it.'
         if name == 'kwin-effect-rounded-corners':
@@ -117,10 +111,14 @@ def workspace(target, apps, base, fingerprint):
             note += ' Conflicts with <code>' + ('kwin-effect-rounded-corners-git' if target == 'arch' else 'kwin-effect-roundcorners') + '</code>.'
         if name == 'plasma6-wallpapers-kinora':
             note = 'Requires KDE Plasma 6. Right-click the desktop, open Configure Desktop and Wallpaper and choose Kinora as the wallpaper type. If it is missing, or after an update, run <code>systemctl --user restart plasma-plasmashell.service</code>.'
+        if name.startswith('tokamak-'):
+            url = 'https://invent.kde.org'
+            note = ('Requires KDE Plasma 6. This is an unofficial package of a development build that gets no security fixes. Large download. '
+                    'After installing, log out and choose Tokamak in the session menu of the login screen.')
         if target == 'fedora' and name in ('channex', 'biri'):
             note += ' RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
         packages = ('quickshell ' if name.startswith('flamenco-') and target != 'arch' else '') + name
-        cmd = {'arch': 'sudo pacman -Syu nightowls/', 'fedora': 'sudo dnf --refresh install '}.get(target, 'sudo apt install ')
+        cmd = {'arch': 'sudo pacman -Syu nightowls/', 'fedora': 'sudo dnf --refresh install '}[target]
         extra = f'<aside>{note}</aside>' if note else ''
         panels.append(f"""<article data-panel="{name}" {'' if active else 'hidden'}>
             <div class="heading">{badge}<div><h2>{title} {preview}</h2><code>{escape(native)}</code></div></div>
@@ -128,7 +126,7 @@ def workspace(target, apps, base, fingerprint):
             <div class="action"><strong>Install</strong><button class="setup">Set up repository ↗</button></div>
             {snippet(cmd + packages)}
             {gallery(name, title, item['commit'])}
-            <div class="links"><a href="{url}">Source code ↗</a><a href="{url.split('/tree/')[0]}/releases">Releases ↗</a></div>
+            <div class="links"><a href="{url}">Source code ↗</a><a href="https://github.com/{catalog['apps'][name]['repo']}/releases">Releases ↗</a></div>
             </article>""")
     effect = ('Arch runs a full system upgrade and installs nightowls-keyring.' if target == 'arch'
               else 'This adds the signed source and refreshes package metadata. No apps are installed.')

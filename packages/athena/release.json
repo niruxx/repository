@@ -10,17 +10,5 @@
     "sha256": "5181cda59dd2dfe58172ecf90c13f19e06e70a373bd2c9a834b5b940f3cf41d8",
     "native": "4.0.2-1.fc45",
     "revision": 1
-  },
-  "debian": {
-    "file": "athena_4.0.2_amd64.deb",
-    "sha256": "032f5143485f3f60c8735a84755135a1b3ed41c943c07241dc9bb5c7bb4e8dfd",
-    "native": "4.0.2",
-    "revision": 1
-  },
-  "ubuntu": {
-    "file": "athena_4.0.2_amd64.deb",
-    "sha256": "032f5143485f3f60c8735a84755135a1b3ed41c943c07241dc9bb5c7bb4e8dfd",
-    "native": "4.0.2",
-    "revision": 1
   }
 }

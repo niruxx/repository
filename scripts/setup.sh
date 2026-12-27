@@ -30,16 +30,6 @@ case "$target" in
             done
         fi
         ;;
-    debian|ubuntu)
-        case "$ID:${VERSION_CODENAME:-}" in
-            debian:trixie|ubuntu:resolute) ;;
-            *) fail 'Requires Debian 13 or Ubuntu 26.04.' ;;
-        esac
-        dir=/etc/apt/sources.list.d
-        ext=sources
-        keydir=/etc/apt/keyrings
-        candidates=(/etc/apt/sources.list "$dir"/*.list "$dir"/*.sources)
-        ;;
     fedora)
         [[ $VERSION_ID == 45 ]] || fail 'Requires Fedora 45.'
         dir=/etc/yum.repos.d
@@ -60,24 +50,15 @@ if [[ $target != arch ]]; then
             fail "Review the existing repository in $file before continuing."
         fi
     done
-    if [[ $target == fedora ]]; then
-        label=NightOwls
-        if [[ $repo == niruxx ]]; then label='niruxx Linux packages'; fi
-        settings="[$repo]
+    label=NightOwls
+    if [[ $repo == niruxx ]]; then label='niruxx Linux packages'; fi
+    settings="[$repo]
 name=$label
 baseurl=$base/fedora/\$releasever/\$basearch/
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
 gpgkey=file://$keypath"
-    else
-        settings="Types: deb
-URIs: $base/$target/
-Suites: $VERSION_CODENAME
-Components: main
-Architectures: amd64
-Signed-By: $keypath"
-    fi
     for path in "$config" "$keypath"; do
         [[ ! -L $path ]] || fail "Refusing to replace a symlink at $path."
     done
@@ -116,10 +97,6 @@ else
     if [[ ! -e $config ]]; then
         printf '%s\n' "$settings" | as_root install -Dm644 /dev/stdin "$config"
     fi
-    if [[ $target == fedora ]]; then
-        as_root dnf --refresh --repo="$repo" makecache
-    else
-        as_root apt-get update --error-on=any
-    fi
+    as_root dnf --refresh --repo="$repo" makecache
 fi
 printf 'NightOwls is configured for %s.\n' "$target"

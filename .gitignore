@@ -5,3 +5,6 @@ __pycache__/
 *.gpg
 .env*
 .work-result/
+# Too large for Git. Attach these to a GitHub release instead.
+/tokamak-*.pkg.tar.zst
+/tokamak-*.rpm

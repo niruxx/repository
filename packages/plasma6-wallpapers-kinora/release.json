@@ -6,20 +6,6 @@
     "native": "0.5.0-1",
     "revision": 1
   },
-  "debian": {
-    "file": "plasma6-wallpapers-kinora_0.5.0-1_all.deb",
-    "path": "dist/plasma6-wallpapers-kinora_0.5.0-1_all.deb",
-    "sha256": "2eec33e759731c9bef4fc762619672a2ac881fb37505d14d664b83fcb933d01d",
-    "native": "0.5.0-1",
-    "revision": 1
-  },
-  "ubuntu": {
-    "file": "plasma6-wallpapers-kinora_0.5.0-1_all.deb",
-    "path": "dist/plasma6-wallpapers-kinora_0.5.0-1_all.deb",
-    "sha256": "2eec33e759731c9bef4fc762619672a2ac881fb37505d14d664b83fcb933d01d",
-    "native": "0.5.0-1",
-    "revision": 1
-  },
   "fedora": {
     "file": "plasma6-wallpapers-kinora-0.5.0-1.noarch.rpm",
     "path": "dist/plasma6-wallpapers-kinora-0.5.0-1.noarch.rpm",

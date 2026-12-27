@@ -20,8 +20,8 @@ def release_asset(name, target):
 
 def pkgarch(name, target):
     if catalog['apps'][name].get('machine_code'):
-        return 'amd64' if target in ('debian', 'ubuntu') else 'x86_64'
-    return dict(arch='any', debian='all', ubuntu='all', fedora='noarch')[target]
+        return 'x86_64'
+    return dict(arch='any', fedora='noarch')[target]
 
 
 def run(*args):
@@ -42,20 +42,10 @@ def prepare(work, name, target):
         urllib.request.urlretrieve(url, archive)
     if hashlib.sha256(archive.read_bytes()).hexdigest() != app['sha256']:
         raise ValueError('Source digest differs from reviewed manifest')
-    family = 'debian' if target == 'ubuntu' else target
-    recipes = Path('packages', name, family)
-    if family == 'debian':
-        shutil.copytree(recipes, work / 'debian')
-        suite = catalog['targets'][target][1]
-        (work / 'debian/changelog').write_text(
-            f'{name} ({version}-{revision}+{suite}1) {suite}; urgency=medium\n\n'
-            '  * Build reviewed upstream release.\n\n'
-            ' -- niruxx <niruxx@users.noreply.github.com>  Tue, 22 Dec 2026 12:00:00 +0000\n')
-    else:
-        for file in recipes.iterdir():
-            data = file.read_text().replace('@VERSION@', version).replace('@REV@', revision)
-            root = repo.split('/')[1] + '-' + commit
-            (work / file.name).write_text(data.replace('@ROOT@', root).replace('@HASH@', app['sha256']))
+    for file in Path('packages', name, target).iterdir():
+        data = file.read_text().replace('@VERSION@', version).replace('@REV@', revision)
+        root = repo.split('/')[1] + '-' + commit
+        (work / file.name).write_text(data.replace('@ROOT@', root).replace('@HASH@', app['sha256']))
     shutil.copy('scripts/native', work)
 
 

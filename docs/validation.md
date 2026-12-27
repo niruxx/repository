@@ -44,3 +44,11 @@ Native container build stopped with `FileNotFoundError: [Errno 2] No such file o
 All 17 unit tests passed, including the new `test_pinned_commit_import` and `test_package_browser` covering 28 package panels. Live discovery of Kinora returned all four targets. `scripts/build.py` fetched the prebuilt Arch, DEB and RPM files from the pinned commit and matched the reviewed SHA-256 values. The Arch and DEB plugin files are identical to `package/` in the pinned source. Every declared dependency name was found in the Debian 13, Ubuntu 26.04 and Fedora 45 indexes.
 
 Podman and Docker were unavailable, so staging inventory, index generation, package manager installations, RPM signing and use in a Plasma session remain untested.
+
+## Tokamak and the end of Debian and Ubuntu support (26 December 2026)
+
+All 18 unit tests passed, including the new `test_restore_drops_retired_targets`, and `bash -n` passed on the changed shell scripts. The Arch package matched its pinned SHA-256 and native identity and passed `zstd -t`. The Fedora RPM matched its pinned SHA-256, and its header names `tokamak-kde-session` 20261224-1.fc45 x86_64. Every declared dependency name was found in the Arch package search and in the Fedora 45 release and updates indexes. Library versions were not compared.
+
+Live discovery returned 15 rows and stopped for Flamenco Shell with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Unfiltered Reconcile runs fail until that pin is reviewed. Tokamak was left out because its release did not exist yet.
+
+Podman, Docker, rpm and a browser were unavailable. Staging inventory, index generation, RPM signing, package manager installations, a Pages deployment of about 880 MB, the rendered website and the Tokamak session itself remain untested.

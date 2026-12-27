@@ -1,1 +1,0 @@
-mkdir deps && tar xzf source.tar.gz -C deps --strip-components=1 && cd deps && cargo fetch --locked --target x86_64-unknown-linux-gnu

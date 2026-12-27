@@ -4,14 +4,6 @@
       "archlinux:latest",
       "x86_64"
     ],
-    "debian": [
-      "debian:trixie",
-      "trixie"
-    ],
-    "ubuntu": [
-      "ubuntu:26.04",
-      "resolute"
-    ],
     "fedora": [
       "fedora:45",
       "45"
@@ -25,8 +17,6 @@
       "sha256": "a4b56baff698fc953c088010042a2e87e7b90b4a07c2eaa3245a4305a2827b9f",
       "revision": {
         "arch": 3,
-        "debian": 2,
-        "ubuntu": 2,
         "fedora": 2
       }
     },
@@ -39,7 +29,6 @@
       "sha256": "9face98b04ee6310b8004617cec09816e9034b6151d72efff5e8858cf312045d",
       "revision": {
         "arch": 28,
-        "debian": 28,
         "fedora": 28
       }
     },
@@ -52,7 +41,6 @@
       "sha256": "66964ea929d29cc44114f070c5ef102046883525969aacb91dd408da5c92590a",
       "revision": {
         "arch": 4,
-        "debian": 4,
         "fedora": 4
       }
     },
@@ -65,7 +53,6 @@
       "sha256": "5f6abcff7c2f9a422052f4a1b7573a92aa229f8b46829526b9a6e0cfb8db02f4",
       "revision": {
         "arch": 1,
-        "debian": 1,
         "fedora": 1
       },
       "machine_code": true
@@ -79,7 +66,6 @@
       "sha256": "0f50e17619c6fea1e11df92e34327e65972e486db4810a17b047c866f68e8ce6",
       "revision": {
         "arch": 1,
-        "debian": 1,
         "fedora": 1
       },
       "machine_code": true
@@ -103,9 +89,7 @@
       "sha256": "e0002d34c125f10e5ede0f1c9d0fdb3382d1225525086f7e8fe7ed14d2a440ac",
       "revision": {
         "arch": 1,
-        "fedora": 1,
-        "debian": 1,
-        "ubuntu": 1
+        "fedora": 1
       },
       "machine_code": true
     },
@@ -116,7 +100,6 @@
       "sha256": "6b76b97e1a820c72b10676af405caa67e1efd22e61c3feac237988bf7952c638",
       "revision": {
         "arch": 1,
-        "debian": 1,
         "fedora": 1
       },
       "machine_code": true,
@@ -129,11 +112,31 @@
       "sha256": "35df800362ebc1bd5c1cb6317cd1e42b421edcfd330753afa88f573d7f3eea85",
       "revision": {
         "arch": 1,
-        "debian": 1,
-        "ubuntu": 1,
         "fedora": 1
       },
       "pinned_commit": true
+    },
+    "tokamak-kde-session-self-contained": {
+      "repo": "niruxx/repository",
+      "version": "20261224.0.0",
+      "tag": "tokamak-20261224",
+      "preview": true,
+      "commit": "599542cc8caecfa514e93dd5656bcce4e2545fa1",
+      "revision": {
+        "arch": 2
+      },
+      "machine_code": true
+    },
+    "tokamak-kde-session": {
+      "repo": "niruxx/repository",
+      "version": "20261224.0.0",
+      "tag": "tokamak-20261224",
+      "preview": true,
+      "commit": "599542cc8caecfa514e93dd5656bcce4e2545fa1",
+      "revision": {
+        "fedora": 1
+      },
+      "machine_code": true
     }
   }
 }
