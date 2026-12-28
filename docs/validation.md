@@ -63,4 +63,6 @@ The website rendered from the live snapshot with the three updates applied. Its 
 
 Unfiltered discovery still stops with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Run Reconcile once per application until that pin is reviewed.
 
-Podman, Docker, rpm, makepkg and a browser were unavailable. The Orbits builds on Arch and Fedora 45, the Channex build on Fedora 45, their test suites, staging inventory, RPM signing, installation, upgrades from the previous versions and the appearance of the website remain untested.
+Hosted staging passed on commit `4b816e0` for [Orbits](https://github.com/niruxx/repository/actions/runs/52227529122), [Channex](https://github.com/niruxx/repository/actions/runs/52227551286) and [Athena](https://github.com/niruxx/repository/actions/runs/52227861648), each on Arch and Fedora 45 with the combined metadata checks. The Orbits test target passed on both distributions. The Channex tests passed on Fedora 45 with four live network tests ignored. The built Orbits and Channex RPMs were downloaded, and Fedora 45 provides everything they require.
+
+Podman, Docker, rpm, makepkg and a browser were unavailable locally. RPM signing, installation, upgrades from the previous versions, use on a desktop and the appearance of the website remain untested.
