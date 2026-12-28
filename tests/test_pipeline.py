@@ -110,7 +110,7 @@ class Pipeline(unittest.TestCase):
 
     def test_changes_match_version(self):
         from landing import changes
-        for app in ('athena', 'channex', 'orbits'):
+        for app in ('athena', 'channex', 'flamenco-shell', 'orbits'):
             self.assertIn('All changes', changes(app, catalog['apps'][app]['version']))
             self.assertEqual(changes(app, '0.0.1'), '')
         self.assertEqual(changes('biri', catalog['apps']['biri']['version']), '')
@@ -127,7 +127,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(page.count('<article data-panel='), 19)
         self.assertEqual(page.count('class="shots"'), 14)
         self.assertEqual(page.count('alt="Athena — Discover software"'), 2)
-        self.assertEqual(page.count('class="changes"'), 6)
+        self.assertEqual(page.count('class="changes"'), 8)
         self.assertIn('What’s new in 5.0.0 RC2', page)
         self.assertEqual(page.count('RPM built for Fedora'), 1)
         self.assertIn('Keyring files', page)

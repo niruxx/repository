@@ -24,14 +24,14 @@
     },
     "flamenco-shell": {
       "repo": "niruxx/Flamenco",
-      "version": "1.0.0-rc1",
-      "tag": "RC1-28",
+      "version": "1.0.0-rc2",
+      "tag": "RC2-1",
       "preview": true,
-      "commit": "1377cd713c1b6544899e6641a2abc41dc7cff105",
-      "sha256": "9face98b04ee6310b8004617cec09816e9034b6151d72efff5e8858cf312045d",
+      "commit": "9319753247b2ac795a8abeb77bc31ff3d337f36d",
+      "sha256": "8b3cf7803c4ff12deecb79b2dba74c3e50a0d03e19a5d76524335f8a826ea6bc",
       "revision": {
-        "arch": 28,
-        "fedora": 28
+        "arch": 1,
+        "fedora": 1
       }
     },
     "flamenco-greeter": {

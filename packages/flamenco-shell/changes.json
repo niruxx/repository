@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0-rc2",
+  "date": "2026-12-25",
+  "url": "https://github.com/niruxx/Flamenco/releases/tag/RC2-1",
+  "changes": [
+    "Umbriel is now the primary compositor. Niri and Hyprland are still supported.",
+    "New support for Sway and Mango, not yet widely tested.",
+    "A Dark mode switch in Settings → App theming that GTK and Qt apps follow.",
+    "ICC profiles on Umbriel, from a file, a preset or the display’s own color data. SDR only.",
+    "An application menu editor in Settings, and the bar shows which apps are capturing the screen.",
+    "Screen sharing through Umbriel’s own portal, and KDE’s file picker on every compositor but Niri."
+  ]
+}

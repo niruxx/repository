@@ -10,7 +10,7 @@ WEB = Path(__file__).with_name('web')
 DISTROS = {'arch': 'Arch Linux', 'fedora': 'Fedora 45'}
 TOKAMAK = ('Tokamak', 'Plasma session', 'Niccolò Venerandi’s redesign of KDE Plasma as a separate login session. Your normal Plasma stays installed and keeps its own settings.')
 APPS = {
-    'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
+    'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Umbriel, Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
     'flamenco-greeter': ('Flamenco Greeter', 'Login screen', 'A Wayland login screen for greetd that shares the theme and widgets of Flamenco Shell. Preview it before changing your login service.'),
     'biri': ('Biri', 'Wayland compositor', 'Biri is a fork of Niri maintained by <a href="https://github.com/barrulus/biri">barrulus</a>. This package comes from <a href="https://github.com/niruxx/biri">niruxx’s fork of Biri</a>, which adds gaming and remote play improvements.'),
     'athena': ('Athena', 'Package manager', 'Search, install, update and remove software from your distribution, Flatpak and Snap in one Qt app. On Arch Linux it also builds AUR packages.'),
@@ -125,6 +125,8 @@ def workspace(target, apps, base, fingerprint):
             note = 'Conflicts with Niri. Review the proposed replacement before confirming. Use a separate session when switching compositors.'
         if name.startswith('flamenco-'):
             note = 'Requires Quickshell and a Wayland compositor.'
+            if name == 'flamenco-shell' and target == 'fedora':
+                note += ' Fedora 45 packages Niri, Sway and Mango, but not Umbriel or Hyprland.'
             if name == 'flamenco-greeter':
                 note += ' Installs Flamenco Shell and greetd. Run <code>flamenco-greeter preview</code> before enabling it.'
         if name == 'kwin-effect-rounded-corners':
