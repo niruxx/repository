@@ -12,12 +12,14 @@
   "apps": {
     "orbits": {
       "repo": "niruxx/Orbits",
-      "version": "0.3.0",
-      "commit": "c7a38f88e085e382f3fd8774c51c805990cf738d",
-      "sha256": "a4b56baff698fc953c088010042a2e87e7b90b4a07c2eaa3245a4305a2827b9f",
+      "version": "1.0.0-rc2",
+      "tag": "v1.0.0rc2",
+      "preview": false,
+      "commit": "d380fc140f1cf3ac7072c96118157c3c006035ae",
+      "sha256": "02d1665a1e777c79efea15151ea838f48987d2ac21aaf06ff5fc4dfb8f52cb2e",
       "revision": {
-        "arch": 3,
-        "fedora": 2
+        "arch": 1,
+        "fedora": 1
       }
     },
     "flamenco-shell": {
@@ -59,11 +61,11 @@
     },
     "channex": {
       "repo": "niruxx/Channex",
-      "version": "0.2.0",
-      "tag": "0.2.0",
-      "preview": false,
-      "commit": "4ab5d423d30e4af97bb341fd846cb1b442bb5f4b",
-      "sha256": "0f50e17619c6fea1e11df92e34327e65972e486db4810a17b047c866f68e8ce6",
+      "version": "1.0.0-rc1",
+      "tag": "v1.0.0-rc1",
+      "preview": true,
+      "commit": "d3de582e498f99e878c09e0c8e857deff11fceea",
+      "sha256": "2936b186ff1a3324aab85cc9a31968556aa9e2b7c8e3bb3feab67bf14d2406c6",
       "revision": {
         "arch": 1,
         "fedora": 1
@@ -82,11 +84,11 @@
     },
     "athena": {
       "repo": "niruxx/Athena",
-      "version": "4.0.2",
-      "tag": "4.0.2",
+      "version": "5.0.0-rc2",
+      "tag": "5.0.0-RC2",
       "preview": false,
-      "commit": "f030e7a1ea307fe9180d4b2cd0bccf6e9e41545e",
-      "sha256": "e0002d34c125f10e5ede0f1c9d0fdb3382d1225525086f7e8fe7ed14d2a440ac",
+      "commit": "17c0fd349459c8448330d5128dbca116778cb874",
+      "sha256": "21407a5f2a8641c0aebbdc0d44206d2f0742af72cb1a0a3d2dd8b5cc6e730693",
       "revision": {
         "arch": 1,
         "fedora": 1

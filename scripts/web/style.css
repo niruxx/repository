@@ -102,3 +102,9 @@ dialog>.snippet pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .shots img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:var(--high);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
 .shots a:hover img,.shots a:focus-visible img{border-color:var(--accent)}
 article details{margin-top:20px}
+.changes{margin-top:24px;border-top:1px solid var(--line);padding-top:20px;font-size:15px}
+.changes h3{margin:0}
+.changes time{font-size:13px;color:var(--dim)}
+.changes ul{margin:12px 0;padding-left:20px;color:var(--dim)}
+.changes li{margin:6px 0}
+.changes a{font-size:14px;font-weight:600}

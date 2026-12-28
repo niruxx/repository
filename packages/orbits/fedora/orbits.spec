@@ -1,19 +1,26 @@
 Name:           orbits
 Version: @VERSION@
 Release: @REV@%{?dist}
-Summary:        Desktop appearance and GDM login screen manager
+Summary:        Desktop appearance and login screen manager
 License:        GPL-3.0-or-later
 URL:            https://github.com/niruxx/Orbits
 Source0: source.tar.gz
 BuildArch:      noarch
 BuildRequires:  meson ninja-build gettext python3-devel python3-gobject python3-pillow python3-fonttools
-BuildRequires:  gtk4 libadwaita glib2 fontconfig gsettings-desktop-schemas
-Requires:       python3-gobject python3-pillow python3-fonttools gtk4 libadwaita >= 1.7
-Requires:       glib2 polkit dconf fontconfig gsettings-desktop-schemas
-Recommends:     gdm gnome-shell xdg-desktop-portal
+BuildRequires:  python3-pyside6 qt6-qtdeclarative qt6-qtsvg
+BuildRequires:  gtk4 libadwaita glib2-devel gobject-introspection fontconfig gsettings-desktop-schemas
+Requires:       python3 >= 3.11, python3-gobject, python3-pillow, python3-fonttools
+Requires:       python3-pyside6, qt6-qtdeclarative, qt6-qtsvg
+Requires:       gtk4 >= 4.14, libadwaita >= 1.7
+Requires:       bubblewrap gobject-introspection polkit dconf fontconfig gsettings-desktop-schemas hicolor-icon-theme
+# Builds the GDM theme; Fedora ships it in a -devel package.
+Requires:       /usr/bin/glib-compile-resources
+Suggests:       gdm mutter-devkit sddm qt6ct gnome-shell gnome-shell-extension-user-theme xfconf clamav minisign plymouth
+Recommends:     xdg-desktop-portal
 
 %description
-Discover wallpapers, fonts and themes, save desktop Looks and customize GDM.
+Discover wallpapers, fonts and themes, save desktop Looks and customize the
+login screen.
 
 %prep
 %autosetup -n @ROOT@
@@ -24,18 +31,23 @@ Discover wallpapers, fonts and themes, save desktop Looks and customize GDM.
 
 %install
 %meson_install
+%py_byte_compile %{python3} %{buildroot}/usr/lib/orbits
+%find_lang %{name}
 
 %check
 %meson_test
 
 %preun
 if [ "$1" -eq 0 ]; then
-  /usr/bin/python3 -I /usr/lib/orbits/orbits/gdm/helper.py reset || exit 1
+  /usr/bin/python3 -I /usr/lib/orbits/orbits/gdm/helper.py uninstall || exit 1
 fi
 
-%files
-%license LICENSE
+%files -f %{name}.lang
+%dir %{_pkgdocdir}
+%license %{_pkgdocdir}/LICENSE
+%doc %{_pkgdocdir}/README.md
 %{_bindir}/orbits
+%{_mandir}/man1/orbits.1*
 /usr/lib/orbits/
 %{_datadir}/applications/io.github.niruxx.Orbits.desktop
 %{_datadir}/dbus-1/services/io.github.niruxx.Orbits.SearchProvider.service
@@ -43,5 +55,5 @@ fi
 %{_datadir}/polkit-1/actions/io.github.niruxx.Orbits.policy
 %{_datadir}/metainfo/io.github.niruxx.Orbits.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/io.github.niruxx.Orbits.svg
-%{_datadir}/doc/orbits/*
-%{_datadir}/locale/*/LC_MESSAGES/orbits.mo
+%dir %{_datadir}/gnome-shell
+%dir %{_datadir}/gnome-shell/search-providers

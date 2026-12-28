@@ -1,5 +1,6 @@
 """Render only the packages present in the verified snapshot."""
 from html import escape
+import json
 from pathlib import Path
 from build import catalog
 from metadata import identity
@@ -12,9 +13,9 @@ APPS = {
     'flamenco-shell': ('Flamenco Shell', 'Desktop shell', 'A Quickshell desktop for Niri and Hyprland, with a panel, quick settings, notifications and a lock screen.'),
     'flamenco-greeter': ('Flamenco Greeter', 'Login screen', 'A Wayland login screen for greetd that shares the theme and widgets of Flamenco Shell. Preview it before changing your login service.'),
     'biri': ('Biri', 'Wayland compositor', 'Biri is a fork of Niri maintained by <a href="https://github.com/barrulus/biri">barrulus</a>. This package comes from <a href="https://github.com/niruxx/biri">niruxx’s fork of Biri</a>, which adds gaming and remote play improvements.'),
-    'athena': ('Athena', 'Package manager', 'Search, install, update and remove software from your distribution, Flatpak and Snap in one GTK app.'),
-    'channex': ('Channex', 'Imageboard browser', 'Browse boards, follow threads and view media in a native GTK 4 and libadwaita app.'),
-    'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers and fonts, preview color palettes and save your desktop style as a Look.'),
+    'athena': ('Athena', 'Package manager', 'Search, install, update and remove software from your distribution, Flatpak and Snap in one Qt app. On Arch Linux it also builds AUR packages.'),
+    'channex': ('Channex', 'Imageboard browser', 'Browse imageboards and boorus, follow threads and view media in a native Qt 6 app.'),
+    'orbits': ('Orbits', 'Desktop appearance', 'Discover wallpapers, fonts and themes, recolor your apps, design your login screen and save it all as a Look. Works with KDE Plasma, GNOME and more.'),
     'kwin-effect-rounded-corners': ('KDE Rounded Corners', 'KWin effect', 'A KDE Plasma 6 KWin desktop effect that rounds window corners and optionally adds outlines with minimal performance impact.'),
     'plasma6-wallpapers-kinora': ('Kinora', 'Plasma wallpaper', 'Play local videos and animated GIFs as your KDE Plasma 6 wallpaper. Playback pauses behind maximized windows and the lock screen to save power.'),
     'tokamak-kde-session-self-contained': TOKAMAK,
@@ -24,16 +25,21 @@ APPS = {
 
 
 TOKAMAK_SHOTS = ('docs/screenshots', [('tokamak-light', 'Tokamak light'), ('tokamak-dark', 'Tokamak dark')])
-# Pin documentation separately when screenshots postdate the packaged release.
 SHOTS = {
-    'athena': ('docs/screenshots', [('discover', 'Discover software'), ('installed', 'Installed packages'), ('updates', 'Available updates')]),
+    'athena': ('docs/screenshots', [('home', 'Software home'), ('discover', 'Discover software'), ('updates', 'Available updates')]),
     'flamenco-shell': ('docs/screenshots', [('desktop', 'Desktop'), ('control-center', 'Control center'), ('launcher', 'Launcher')]),
     'flamenco-greeter': ('docs/screenshots', [('login-dark', 'Login screen'), ('session-picker', 'Session picker'), ('widgets', 'Widgets')]),
     'biri': ('docs/wiki/img', [('fullscreen-window-in-overview', 'Window overview'), ('blur', 'Blur effect'), ('focus-ring', 'Focus ring')]),
-    'channex': ('screenshots', [('catalog', 'Board catalog'), ('thread', 'Thread view'), ('preferences', 'Preferences')]),
-    'orbits': ('docs/images', [('app-colors', 'App colors'), ('login-screen', 'Login screen editor')]),
+    'channex': ('screenshots', [('thread', 'Thread view'), ('catalog', 'Board catalog'), ('viewer', 'Media viewer')]),
+    'orbits': ('docs/images', [('looks.webp', 'Saved Looks'), ('kde-store.webp', 'KDE Store wallpapers'), ('login-screen.webp', 'Login screen editor')]),
     'tokamak-kde-session-self-contained': TOKAMAK_SHOTS,
     'tokamak-kde-session': TOKAMAK_SHOTS,
+}
+# Screenshots that are not in the published commit, because they were taken after the release
+# or because the site is rendered while an older version is still the published one.
+SHOT_COMMITS = {
+    'athena': '616639ffa72d3e081ec740e8afd89df3068423a8',
+    'orbits': 'd380fc140f1cf3ac7072c96118157c3c006035ae',
 }
 
 
@@ -42,17 +48,31 @@ def gallery(name, title, commit):
         return '<details><summary>Keyring files</summary><pre>/usr/share/pacman/keyrings/\n  nightowls.gpg\n  nightowls-trusted\n  nightowls-revoked</pre></details>'
     if name not in SHOTS:
         return ''
-    if name == 'orbits':
-        commit = '95b344265121231d41ab33febadddde8c6082183'
+    commit = SHOT_COMMITS.get(name, commit)
     folder, shots = SHOTS[name]
     repo = catalog['apps'][name]['repo']
     links = []
     for stem, label in shots:
-        src = f'https://raw.githubusercontent.com/{repo}/{commit}/{folder}/{stem}.png'
+        file = stem if '.' in stem else stem + '.png'
+        src = f'https://raw.githubusercontent.com/{repo}/{commit}/{folder}/{file}'
         links.append(f'<a href="{src}" target="_blank" rel="noopener noreferrer">'
                      f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{src}" alt="{title} — {label}">'
                      f'<span>{label} ↗</span></a>')
     return '<div class="shots">' + ''.join(links) + '</div>'
+
+
+def changes(name, version):
+    """Release highlights, only while the version they describe is the published one."""
+    path = Path('packages', name, 'changes.json')
+    if not path.exists():
+        return ''
+    notes = json.loads(path.read_text())
+    if notes['version'] != version:
+        return ''
+    items = ''.join(f'<li>{escape(text)}</li>' for text in notes['changes'])
+    return (f'<div class="changes"><h3>What’s new in {escape(version.replace("-rc", " RC"))}</h3>'
+            f'<time datetime="{notes["date"]}">{notes["date"]}</time><ul>{items}</ul>'
+            f'<a href="{escape(notes["url"])}">All changes ↗</a></div>')
 
 
 def bootstrap(base, fingerprint):
@@ -93,7 +113,8 @@ def workspace(target, apps, base, fingerprint):
         title, kind, about = APPS.get(name, (name, 'Application', ''))
         native = item.get('native') or identity(name, target, item['version'], item['revision'])[1]
         url = 'https://github.com/' + catalog['apps'][name]['repo'] + '/tree/' + item['commit']
-        preview = '<small>Preview</small>' if item.get('preview') else ''
+        # Some release candidates are published as regular GitHub releases, without the preview flag.
+        preview = '<small>Preview</small>' if item.get('preview') or '-rc' in item['version'] else ''
         badge = f'<span class="badge {name}">{icon(name)}</span>'
         active = not listing
         short = title.removeprefix('Flamenco ').removeprefix('NightOwls ').removeprefix('KDE ')
@@ -115,8 +136,8 @@ def workspace(target, apps, base, fingerprint):
             url = 'https://invent.kde.org'
             note = ('Requires KDE Plasma 6. This is an unofficial package of a development build that gets no security fixes. Large download. '
                     'After installing, log out and choose Tokamak in the session menu of the login screen.')
-        if target == 'fedora' and name in ('channex', 'biri'):
-            note += ' RPM built for Fedora ' + ('43' if name == 'channex' else '44') + '.'
+        if target == 'fedora' and name == 'biri':
+            note += ' RPM built for Fedora 44.'
         packages = ('quickshell ' if name.startswith('flamenco-') and target != 'arch' else '') + name
         cmd = {'arch': 'sudo pacman -Syu nightowls/', 'fedora': 'sudo dnf --refresh install '}[target]
         extra = f'<aside>{note}</aside>' if note else ''
@@ -126,6 +147,7 @@ def workspace(target, apps, base, fingerprint):
             <div class="action"><strong>Install</strong><button class="setup">Set up repository ↗</button></div>
             {snippet(cmd + packages)}
             {gallery(name, title, item['commit'])}
+            {changes(name, item['version'])}
             <div class="links"><a href="{url}">Source code ↗</a><a href="https://github.com/{catalog['apps'][name]['repo']}/releases">Releases ↗</a></div>
             </article>""")
     effect = ('Arch runs a full system upgrade and installs nightowls-keyring.' if target == 'arch'

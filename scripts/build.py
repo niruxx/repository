@@ -18,6 +18,11 @@ def release_asset(name, target):
         return json.loads(path.read_text()).get(target)
 
 
+def native_version(version, target):
+    # RPM sorts 1.0.0~rc1 before 1.0.0. Pacman ignores the tilde and needs 1.0.0rc1.
+    return version.replace('-rc', 'rc' if target == 'arch' else '~rc')
+
+
 def pkgarch(name, target):
     if catalog['apps'][name].get('machine_code'):
         return 'x86_64'
@@ -30,7 +35,7 @@ def run(*args):
 
 def prepare(work, name, target):
     app = catalog['apps'][name]
-    version = app['version'].replace('-rc', '~rc')
+    version = native_version(app['version'], target)
     revision = str(app['revision'][target])
     repo, commit = app['repo'], app['commit']
     url = f'https://codeload.github.com/{repo}/tar.gz/{commit}'
