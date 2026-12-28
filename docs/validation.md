@@ -61,8 +61,12 @@ Dependency names were compared with the Fedora 45 release and updates indexes. E
 
 The website rendered from the live snapshot with the three updates applied. Its HTML tags are balanced, and every screenshot, source and changelog link for the three applications returned HTTP 200. The published files total 882 MB of the 990 MB Pages budget before this update.
 
-Unfiltered discovery still stops with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Run Reconcile once per application until that pin is reviewed.
+Unfiltered discovery still stops with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Reconcile was run once per application instead. The pin was reviewed on 28 December 2026.
 
 Hosted staging passed on commit `4b816e0` for [Orbits](https://github.com/niruxx/repository/actions/runs/52227529122), [Channex](https://github.com/niruxx/repository/actions/runs/52227551286) and [Athena](https://github.com/niruxx/repository/actions/runs/52227861648), each on Arch and Fedora 45 with the combined metadata checks. The Orbits test target passed on both distributions. The Channex tests passed on Fedora 45 with four live network tests ignored. The built Orbits and Channex RPMs were downloaded, and Fedora 45 provides everything they require.
 
 Podman, Docker, rpm, makepkg and a browser were unavailable locally. RPM signing, installation, upgrades from the previous versions, use on a desktop and the appearance of the website remain untested.
+
+## Published release candidates (28 December 2026)
+
+The [Orbits](https://github.com/niruxx/repository/actions/runs/52240346248), [Athena](https://github.com/niruxx/repository/actions/runs/52246846873) and [Channex](https://github.com/niruxx/repository/actions/runs/52248440326) runs deployed through the protected signing and Pages environments. The live package lists offered the new versions, all six downloads matched the signed inventory, and the signatures of the inventory, both indexes and the Arch packages were good. After the Athena deployment the Pages cache served the previous `repomd.xml` with the new signature for about four minutes, which makes DNF report a bad signature until the cache expires.
