@@ -52,3 +52,17 @@ All 18 unit tests passed, including the new `test_restore_drops_retired_targets`
 Live discovery returned 15 rows and stopped for Flamenco Shell with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Unfiltered Reconcile runs fail until that pin is reviewed. Tokamak was left out because its release did not exist yet.
 
 Podman, Docker, rpm and a browser were unavailable. Staging inventory, index generation, RPM signing, package manager installations, a Pages deployment of about 880 MB, the rendered website and the Tokamak session itself remain untested.
+
+## Orbits 1.0.0rc2, Athena 5.0.0-RC2 and Channex 1.0.0-rc1 (27 December 2026)
+
+All 20 unit tests passed, including the new `test_release_candidate_versions` and `test_changes_match_version`. `bash -n` passed on the rendered Orbits `PKGBUILD` and install script and on `tests/install-live`. Live discovery returned both targets for each of the three applications. The Athena packages and the Channex Arch package matched their pinned SHA-256 values. `build.prepare()` downloaded and verified the pinned Orbits and Channex sources and left no template tokens in the recipes.
+
+Dependency names were compared with the Fedora 45 release and updates indexes. Everything the Athena RPM and the upstream Orbits RPM require is available, and so are all build dependencies of the Orbits and Channex recipes. The upstream Channex RPM for Fedora 43 cannot be installed because nothing in Fedora 45 provides `libQt6Qml.so.6(Qt_6.10_PRIVATE_API)(64bit)`, so Channex is built from source for Fedora.
+
+The website rendered from the live snapshot with the three updates applied. Its HTML tags are balanced, and every screenshot, source and changelog link for the three applications returned HTTP 200. The published files total 882 MB of the 990 MB Pages budget before this update.
+
+Unfiltered discovery still stops with `niruxx/Flamenco RC2-1 differs from reviewed pin. Review and update catalog.` Run Reconcile once per application until that pin is reviewed.
+
+Hosted staging passed on commit `4b816e0` for [Orbits](https://github.com/niruxx/repository/actions/runs/52227529122), [Channex](https://github.com/niruxx/repository/actions/runs/52227551286) and [Athena](https://github.com/niruxx/repository/actions/runs/52227861648), each on Arch and Fedora 45 with the combined metadata checks. The Orbits test target passed on both distributions. The Channex tests passed on Fedora 45 with four live network tests ignored. The built Orbits and Channex RPMs were downloaded, and Fedora 45 provides everything they require.
+
+Podman, Docker, rpm, makepkg and a browser were unavailable locally. RPM signing, installation, upgrades from the previous versions, use on a desktop and the appearance of the website remain untested.

@@ -15,7 +15,7 @@ cfg = catalog['apps']['orbits']
 def fetch(repo, endpoint):
     if endpoint.startswith('commits/'):
         return {'sha': cfg['commit']}
-    return dict(draft=False, prerelease=False, tag_name=cfg['version'])
+    return dict(draft=False, prerelease=False, tag_name=cfg.get('tag', cfg['version']))
 
 
 class Pipeline(unittest.TestCase):
@@ -101,6 +101,20 @@ class Pipeline(unittest.TestCase):
             discover('flamenco-shell', 'arch', fetch=lookup)
         self.assertLess(version('1.0.0-rc1'), version('1.0.0'))
 
+    def test_release_candidate_versions(self):
+        from metadata import identity
+        self.assertEqual(identity('orbits', 'arch', '1.0.0-rc2', 1),
+                         ('arch/x86_64/orbits-1.0.0rc2-1-any.pkg.tar.zst', '1.0.0rc2-1'))
+        self.assertEqual(identity('orbits', 'fedora', '1.0.0-rc2', 1),
+                         ('fedora/45/x86_64/orbits-1.0.0~rc2-1.fc45.noarch.rpm', '1.0.0~rc2-1.fc45'))
+
+    def test_changes_match_version(self):
+        from landing import changes
+        for app in ('athena', 'channex', 'orbits'):
+            self.assertIn('All changes', changes(app, catalog['apps'][app]['version']))
+            self.assertEqual(changes(app, '0.0.1'), '')
+        self.assertEqual(changes('biri', catalog['apps']['biri']['version']), '')
+
     def test_package_browser(self):
         from metadata import identity
         active = {}
@@ -113,6 +127,9 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(page.count('<article data-panel='), 19)
         self.assertEqual(page.count('class="shots"'), 14)
         self.assertEqual(page.count('alt="Athena — Discover software"'), 2)
+        self.assertEqual(page.count('class="changes"'), 6)
+        self.assertIn('What’s new in 5.0.0 RC2', page)
+        self.assertEqual(page.count('RPM built for Fedora'), 1)
         self.assertIn('Keyring files', page)
         self.assertIn('sudo pacman -Syu nightowls/athena', page)
         self.assertIn('sudo dnf --refresh install athena', page)

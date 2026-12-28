@@ -1,1 +1,1 @@
-pacman -Syu --noconfirm --needed base-devel meson gettext python-gobject gtk4 libadwaita python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
+pacman -Syu --noconfirm --needed base-devel meson ninja gettext python pyside6 qt6-declarative qt6-svg python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas

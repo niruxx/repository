@@ -1,0 +1,13 @@
+{
+  "version": "5.0.0-rc2",
+  "date": "2026-12-27",
+  "url": "https://github.com/niruxx/Athena/blob/5.0.0-RC2/CHANGELOG.md",
+  "changes": [
+    "New interface built with Qt 6, KDE Frameworks and Kirigami.",
+    "A Home page with featured and suggested applications, and an Updates page with sizes, filters and release notes.",
+    "Installs, updates and removals first list the packages that change.",
+    "Choosing one pacman update now updates the whole system, as Arch Linux does not support partial upgrades.",
+    "Fixed: installing AUR packages, Fedora’s applications in Discover, and downloads with pacman 7.",
+    "New since RC1: full-window first-run setup, Athena’s own title bar and a softer look."
+  ]
+}

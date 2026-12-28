@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0-rc2",
+  "date": "2026-12-28",
+  "url": "https://github.com/niruxx/Orbits/compare/0.3.0...v1.0.0rc2",
+  "changes": [
+    "New Qt 6 interface. Run orbits --gtk for the previous one; both share your library and settings.",
+    "KDE Plasma support: wallpapers, color schemes, global themes, window decorations, widgets and splash screens.",
+    "Login screen editors for SDDM and Plasma Login Manager next to GDM.",
+    "App colors for Plasma and Qt apps, and previews for Nerd Fonts.",
+    "Downloads are checked and opened in a sandbox, with optional ClamAV scanning.",
+    "Fixed since RC1: installing system fonts and themes when your files are group-writable."
+  ]
+}

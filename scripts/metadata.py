@@ -8,7 +8,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import gzip
 
-from build import catalog, pkgarch, release_asset
+from build import catalog, native_version, pkgarch, release_asset
 
 
 def run(*args, cwd=None):
@@ -30,7 +30,7 @@ def identity(app, target, version, revision):
     suite = catalog['targets'][target][1]
     asset = release_asset(app, target)
     arch = pkgarch(app, target)
-    v = asset['native'] if asset else f"{version.replace('-rc', '~rc')}-{revision}"
+    v = asset['native'] if asset else f'{native_version(version, target)}-{revision}'
     if target == 'arch':
         return f'arch/{suite}/{app}-{v}-{arch}.pkg.tar.zst', v
     if not asset:

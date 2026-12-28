@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0-rc1",
+  "date": "2026-12-27",
+  "url": "https://github.com/niruxx/Channex/blob/v1.0.0-rc1/CHANGELOG.md",
+  "changes": [
+    "New Qt 6 interface, Iris, with boards, threads and the open thread side by side.",
+    "Iris Dark, Iris Light and system color themes, next to the classic ones.",
+    "Boorus, with saved tag searches.",
+    "Search in threads and bookmarks, automatic thread refresh and cancelling downloads.",
+    "Videos stream instead of downloading first.",
+    "Your settings, bookmarks and image cache carry over from 0.2.0."
+  ]
+}
